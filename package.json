@@ -1,0 +1,67 @@
+{
+  "name": "dsh-reference-lens",
+  "version": "1.0.0",
+  "description": "Show the files, code, and documents cited or edited in each reply and thought step, with their source text, in a right-sidebar panel.",
+  "type": "module",
+  "license": "MIT",
+  "author": "dsh-reference-lens contributors",
+  "homepage": "https://github.com/XiaoT1/dsh-reference-lens#readme",
+  "bugs": {
+    "url": "https://github.com/XiaoT1/dsh-reference-lens/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XiaoT1/dsh-reference-lens.git"
+  },
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "extract.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "LICENSE",
+    "locale/*.json",
+    "docs",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "references",
+    "citations",
+    "file-references",
+    "sidebar"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-attachment",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-api-workspace-files",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  }
+}

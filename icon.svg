@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Reference Lens">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1e2b27"/>
+      <stop offset="1" stop-color="#2e4a40"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M20 13h16l8 8v11H20V13Z" fill="#f4edda"/>
+  <path d="M36 13v8h8" fill="none" stroke="#bfd8c8" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M25 26h11M25 31h7" fill="none" stroke="#47665a" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="40" cy="40" r="11" fill="#f4edda" fill-opacity=".92" stroke="#e7ae52" stroke-width="3"/>
+  <path d="M48 48l7 7" fill="none" stroke="#e7ae52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M35 39c0-3 1.5-5 4.3-5.8l.8 1.8c-1.5.5-2.3 1.4-2.4 2.7h1.8V43H35v-4Zm5.6 0c0-3 1.5-5 4.3-5.8l.8 1.8c-1.5.5-2.3 1.4-2.4 2.7h1.8V43h-4.5v-4Z" fill="#2e4a40"/>
+</svg>
