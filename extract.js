@@ -334,9 +334,9 @@ function baseName(path) {
 }
 
 /**
- * The empty-log state for one Session. `cwd` is metadata only; the browser
- * never needs to resolve a relative path itself because workspaceFiles binds
- * reads to the same Session.
+ * The empty-log state for one Session. `cwd` is the initial working directory
+ * snapshot; the browser prefers the live working-directory projections when
+ * resolving a relative reference to the absolute path required by workspaceFiles.
  */
 export function initialReferenceLensState(header) {
   return {

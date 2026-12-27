@@ -49,6 +49,52 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function normalisePath(value) {
+      return String(value || '').replace(/\\/g, '/')
+    }
+
+    // DSH 0.4 Workspace Files requires an absolute location. Reference records
+    // keep the user-facing relative path, so resolve it against the Session's
+    // live working directory before asking the Host to read it.
+    function resolveReferencePath(rawPath, basePath) {
+      const path = normalisePath(rawPath)
+      if (path === '') return ''
+      if (path.startsWith('/') || /^[A-Za-z]:\//.test(path)) return path
+      const base = normalisePath(basePath).replace(/\/+$/, '')
+      if (base === '') return path
+      const combined = `${base}/${path}`
+      let prefix = ''
+      let rest = combined
+      const drive = /^[A-Za-z]:\//.exec(combined)
+      if (drive !== null) {
+        prefix = drive[0]
+        rest = combined.slice(prefix.length)
+      } else if (combined.startsWith('//')) {
+        prefix = '//'
+        rest = combined.slice(2)
+      } else if (combined.startsWith('/')) {
+        prefix = '/'
+        rest = combined.slice(1)
+      }
+      const parts = []
+      for (const part of rest.split('/')) {
+        if (part === '' || part === '.') continue
+        if (part === '..') {
+          parts.pop()
+          continue
+        }
+        parts.push(part)
+      }
+      return prefix + parts.join('/')
+    }
+
+    function workspaceLocationFor(ref, basePath, hostId) {
+      const path = resolveReferencePath(ref.path, basePath)
+      return hostId === undefined || hostId === null || hostId === ''
+        ? { path }
+        : { path, hostId }
+    }
+
     // Keep these tool-name patterns in step with extract.js. A file can be
     // both a citation and an edit (read first, changed later).
     const FILE_READ_TOOL = /^(?:read|read_file|file_read|view_file|view_text_file|open_file|read_text_file|read_many_files|read_multiple_files|cat)$/i
@@ -2100,7 +2146,7 @@ window.__ModuleLoader__.load({
       return null
     }
 
-    function ReferenceCard({ ref, expanded, onToggle, t, sessionId, readFile, listDirectory, steps, category }) {
+    function ReferenceCard({ ref, expanded, onToggle, t, sessionId, readFile, listDirectory, steps, category, workspaceBase, workspaceHostId }) {
       const sourceId = React.useId()
       const [source, setSource] = React.useState({ status: 'idle' })
       const [attempt, setAttempt] = React.useState(0)
@@ -2114,10 +2160,11 @@ window.__ModuleLoader__.load({
         if (!expanded) return undefined
         const controller = new AbortController()
         const range = sourceRangeFor(ref)
+        const location = workspaceLocationFor(ref, workspaceBase, workspaceHostId)
         setSource({ status: 'loading' })
         const load = async () => {
           try {
-            const result = await readFileRef.current(ref.path, range, controller.signal)
+            const result = await readFileRef.current(location, range, controller.signal)
             if (controller.signal.aborted) return
             if (result && result.ok === true) {
               setSource({ status: 'ok', page: result.value })
@@ -2126,7 +2173,7 @@ window.__ModuleLoader__.load({
             const error = result && result.ok === false ? result.error : result
             if (error && error.code === 'workspace-file/not-regular-file'
               && error.details && error.details.kind === 'directory') {
-              const listing = await listDirectoryRef.current(ref.path, controller.signal)
+              const listing = await listDirectoryRef.current(location, controller.signal)
               if (controller.signal.aborted) return
               if (listing && listing.ok === true) {
                 setSource({ status: 'directory', listing: listing.value })
@@ -2146,7 +2193,7 @@ window.__ModuleLoader__.load({
         }
         void load()
         return () => controller.abort()
-      }, [expanded, attempt, ref.key, ref.path, ref.line, ref.endLine, sessionId])
+      }, [expanded, attempt, ref.key, ref.path, ref.line, ref.endLine, sessionId, workspaceBase, workspaceHostId])
 
       const copyPath = () => {
         const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined
@@ -2249,7 +2296,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function MessageReferences({ message, t, sessionId, readFile, listDirectory, expandedKey, setExpandedKey }) {
+    function MessageReferences({ message, t, sessionId, readFile, listDirectory, expandedKey, setExpandedKey, workspaceBase, workspaceHostId }) {
       const refs = Array.isArray(message.refs) ? message.refs : []
       const citedRefs = refs.filter(isCitedReference)
       const replyRefs = citedRefs.filter(ref => ref.replyQuote !== null)
@@ -2292,6 +2339,8 @@ window.__ModuleLoader__.load({
           listDirectory,
           steps: message.aggregate === true ? ref.steps : null,
           category: section === 'edit' ? 'edit' : section === 'other' ? 'command' : 'citation',
+          workspaceBase,
+          workspaceHostId,
         })
       }
       const sectionToggle = (section, list, open, setOpen, label, listClass, category, icon) => list.length > 0
@@ -2350,6 +2399,8 @@ window.__ModuleLoader__.load({
     function ReferencePanel({ useProjection, useTabInfo, sessionId, t, readFile, listDirectory, loadThrough }) {
       const projection = useProjection(PROJECTION_KEY)
       const turnOutline = useProjection('turnOutline')
+      const workingDirectory = useProjection('workingDirectory')
+      const workingDirectoryHost = useProjection('workingDirectoryHost')
       const info = useTabInfo()
       const params = info.tab.navigation.params
       const paramMessageId = params && typeof params.messageId === 'string' ? params.messageId : null
@@ -2360,6 +2411,19 @@ window.__ModuleLoader__.load({
       const [slow, setSlow] = React.useState(false)
       const [pickerOpen, setPickerOpen] = React.useState(false)
       const [expandedPickerTurns, setExpandedPickerTurns] = React.useState(() => new Set())
+      const workspaceHost = workingDirectoryHost && typeof workingDirectoryHost === 'object'
+        ? workingDirectoryHost
+        : null
+      const workspaceBase = workspaceHost !== null && typeof workspaceHost.cwd === 'string' && workspaceHost.cwd.length > 0
+        ? workspaceHost.cwd
+        : typeof workingDirectory === 'string' && workingDirectory.length > 0
+          ? workingDirectory
+          : (projection && typeof projection.cwd === 'string' ? projection.cwd : '')
+      const workspaceHostId = workspaceHost !== null
+        && typeof workspaceHost.id === 'string'
+        && workspaceHost.id.length > 0
+        ? workspaceHost.id
+        : undefined
       const pickerId = React.useId()
       const pickerRef = React.useRef(null)
       const pickerTriggerRef = React.useRef(null)
@@ -2634,6 +2698,8 @@ window.__ModuleLoader__.load({
               listDirectory,
               expandedKey,
               setExpandedKey,
+              workspaceBase,
+              workspaceHostId,
             })
           )
         )
@@ -2649,7 +2715,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'remote', 'remote.workspaceFiles', 'sessions'],
+      inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'remote', 'remote:workspaceFiles', 'sessions'],
       apply(ctx) {
         const t = ctx.locale.bind(NS)
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'reference-lens: client dictionaries')
@@ -2689,8 +2755,8 @@ window.__ModuleLoader__.load({
           key: TAB_ID,
           locale: NS,
           inject: sessionId => ({
-            readFile: (path, range, signal) => ctx.remote.workspaceFiles.read(sessionId, path, range, signal),
-            listDirectory: (path, signal) => ctx.remote.workspaceFiles.list(sessionId, path, signal),
+            readFile: (location, range, signal) => ctx.remote.workspaceFiles.read(sessionId, location, range, signal),
+            listDirectory: (location, signal) => ctx.remote.workspaceFiles.list(sessionId, location, signal),
             loadThrough: seq => {
               const binding = ctx.sessions.binding(sessionId)
               return binding === undefined ? Promise.resolve() : binding.session.loadThrough(seq)
