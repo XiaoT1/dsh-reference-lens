@@ -145,6 +145,19 @@ window.__ModuleLoader__.load({
         : [h('span', { key: `sep-${index}`, className: 'dsrl-count-sep' }, ' · '), node])
     }
 
+    // Steps that only ran tools have no reply text for `message.preview`; the
+    // file names they touched still make a useful one-line description.
+    function refsSummaryPreview(t, refs) {
+      const names = []
+      for (const ref of refs) {
+        const name = ref.name || ref.displayPath
+        if (name && !names.includes(name)) names.push(name)
+      }
+      if (names.length === 0) return ''
+      const shown = names.slice(0, 3).join('、')
+      return t('stepFilesPreview', { n: names.length, files: names.length > 3 ? `${shown}…` : shown })
+    }
+
     // One frame for all visible reasoning rows. This keeps a long process
     // expansion from scheduling (and laying out) one animation frame per step.
     const measurementQueue = new Set()
@@ -360,6 +373,7 @@ window.__ModuleLoader__.load({
       turnAllOption: '本轮全部步骤',
       stepOption: '步骤 {step} — {n} 条记录',
       stepOnly: '步骤 {step}',
+      stepFilesPreview: '涉及 {n} 个文件：{files}',
       turnAllTitle: '第 {turn} 轮 · 全部步骤',
       stepCount: '{n} 个步骤有记录',
       appearedInSteps: '出现于步骤 {steps}',
@@ -450,6 +464,7 @@ window.__ModuleLoader__.load({
       turnAllOption: 'All steps in this turn',
       stepOption: 'Step {step} — {n} records',
       stepOnly: 'Step {step}',
+      stepFilesPreview: '{n} files: {files}',
       turnAllTitle: 'Turn {turn} · all steps',
       stepCount: '{n} steps with records',
       appearedInSteps: 'Seen in steps {steps}',
@@ -2904,21 +2919,24 @@ window.__ModuleLoader__.load({
                           ),
                           h('span', { className: 'dsrl-picker-option-preview' }, t('stepCount', { n: group.stepCount }))
                         ),
-                        group.steps.map(message => h('button', {
-                          key: `step:${message.id}`,
-                          type: 'button',
-                          'aria-current': selectedKey === `step:${message.id}` ? 'true' : undefined,
-                          className: 'dsrl-picker-option',
-                          onClick: () => choose(`step:${message.id}`),
-                        },
-                          h('span', { className: 'dsrl-picker-option-row' },
-                            h('span', { className: 'dsrl-picker-option-title' }, t('stepOnly', { step: message.step })),
-                            h('span', { className: 'dsrl-picker-option-count' }, refCountNodes(t, countsForRefs(message.refs)))
-                          ),
-                          message.preview
-                            ? h('span', { className: 'dsrl-picker-option-preview', title: message.preview }, message.preview)
-                            : null
-                        ))
+                        group.steps.map(message => {
+                          const preview = message.preview || refsSummaryPreview(t, message.refs)
+                          return h('button', {
+                            key: `step:${message.id}`,
+                            type: 'button',
+                            'aria-current': selectedKey === `step:${message.id}` ? 'true' : undefined,
+                            className: 'dsrl-picker-option',
+                            onClick: () => choose(`step:${message.id}`),
+                          },
+                            h('span', { className: 'dsrl-picker-option-row' },
+                              h('span', { className: 'dsrl-picker-option-title' }, t('stepOnly', { step: message.step })),
+                              h('span', { className: 'dsrl-picker-option-count' }, refCountNodes(t, countsForRefs(message.refs)))
+                            ),
+                            preview
+                              ? h('span', { className: 'dsrl-picker-option-preview', title: preview }, preview)
+                              : null
+                          )
+                        })
                       )
                     )
                   })
