@@ -1,6 +1,6 @@
 {
   "name": "dsh-reference-lens",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Show the files, code, and documents cited or edited in each reply and thought step, with their source text, in a right-sidebar panel.",
   "type": "module",
   "license": "MIT",
