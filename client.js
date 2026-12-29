@@ -426,6 +426,14 @@ window.__ModuleLoader__.load({
       backToLatest: '查看最近引用',
       emptyMessageTitle: '这个步骤没有可展示的引用',
       emptyMessageHint: '可以切换上方选项查看其他步骤或整轮引用。',
+      filterLabel: '按类型筛选',
+      filterAll: '全部',
+      filterCite: '引用',
+      filterEdit: '编辑',
+      filterCommand: '命令',
+      collapseAll: '收起全部',
+      jumpToCited: '定位引用行',
+      about: '面板说明',
       directory: '文件夹',
       uncategorized: '其他内容',
     }
@@ -507,6 +515,14 @@ window.__ModuleLoader__.load({
       backToLatest: 'Show latest references',
       emptyMessageTitle: 'This step didn’t explicitly cite a file',
       emptyMessageHint: 'Use the selector above to inspect another step or the whole turn.',
+      filterLabel: 'Filter by type',
+      filterAll: 'All',
+      filterCite: 'References',
+      filterEdit: 'Edits',
+      filterCommand: 'Shell',
+      collapseAll: 'Collapse all',
+      jumpToCited: 'Jump to cited line',
+      about: 'About this panel',
       directory: 'Folder',
       uncategorized: 'Other content',
     }
@@ -515,94 +531,154 @@ window.__ModuleLoader__.load({
       .dsrl-root {
         height: 100%;
         overflow: auto;
+        scroll-padding-top: 92px;
         background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary);
         font-size: 13px;
         line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
       }
       .dsrl-inner {
         box-sizing: border-box;
         width: 100%;
         max-width: 860px;
         margin: 0 auto;
-        padding: 22px 22px 40px;
+        padding: 0 0 44px;
       }
-      .dsrl-head {
-        padding: 2px 0 17px;
-        border-bottom: 1px solid var(--dsw-alias-border-l1);
-      }
-      .dsrl-eyebrow {
+
+      /* Header: one compact row; the explanation folds away. */
+      .dsrl-head { padding: 18px 20px 12px; }
+      .dsrl-head-row {
         display: flex;
         align-items: center;
-        gap: 9px;
-        font-size: 10px;
-        line-height: 1;
-        letter-spacing: .16em;
-        font-weight: 650;
-        color: var(--dsw-alias-label-secondary);
+        gap: 10px;
+        min-width: 0;
       }
       .dsrl-eyebrow-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
-        border: 1px solid var(--dsw-alias-border-l2);
+        flex: none;
+        width: 24px;
+        height: 24px;
         border-radius: 7px;
+        color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+      }
+      .dsrl-title {
+        margin: 0;
+        font-family: var(--dsh-font-family-text, Georgia, 'Noto Serif SC', 'Songti SC', serif);
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -.02em;
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsrl-eyebrow {
+        margin-left: auto;
+        overflow: hidden;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 9.5px;
+        font-weight: 650;
+        letter-spacing: .18em;
+        line-height: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dsrl-info {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: 11px;
+        line-height: 1;
+        cursor: pointer;
+        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+      }
+      .dsrl-info:hover {
+        border-color: var(--dsw-alias-border-l2);
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsrl-info[aria-expanded='true'] {
+        border-color: var(--dsw-alias-brand-primary);
         color: var(--dsw-alias-brand-primary);
         background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
       }
-      .dsrl-title {
-        margin: 13px 0 8px;
-        font-family: var(--dsh-font-family-text, Georgia, 'Noto Serif SC', 'Songti SC', serif);
-        font-size: clamp(22px, 4.4vw, 29px);
-        font-weight: 600;
-        line-height: 1.2;
-        letter-spacing: -.022em;
-        color: var(--dsw-alias-label-primary);
+      .dsrl-info:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 2px;
       }
       .dsrl-intro {
-        margin: 0;
+        margin: 10px 0 0;
         max-width: 62ch;
         color: var(--dsw-alias-label-secondary);
-        font-size: 12.5px;
+        font-size: 12px;
         line-height: 1.7;
       }
-      .dsrl-nav { margin-top: 16px; }
+
+      /* Sticky context bar: the step selector stays reachable while reading. */
+      .dsrl-nav {
+        position: sticky;
+        top: 0;
+        z-index: 12;
+        padding: 9px 20px 11px;
+        border-top: 1px solid transparent;
+        border-bottom: 1px solid var(--dsw-alias-border-l1);
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 94%, transparent);
+        backdrop-filter: blur(10px) saturate(1.15);
+        -webkit-backdrop-filter: blur(10px) saturate(1.15);
+      }
+      .dsrl-nav-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+      }
       .dsrl-nav-label {
         display: block;
-        margin-bottom: 6px;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10px;
+        margin-bottom: 5px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 9.5px;
         font-weight: 650;
-        letter-spacing: .12em;
+        letter-spacing: .14em;
         line-height: 1.4;
       }
-      .dsrl-picker { position: relative; }
+      .dsrl-picker { position: relative; flex: 1; min-width: 0; }
       .dsrl-picker-trigger {
         appearance: none;
         -webkit-appearance: none;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
         box-sizing: border-box;
         width: 100%;
-        padding: 9px 34px 9px 12px;
+        padding: 8px 32px 8px 11px;
         border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 8px;
+        border-radius: 9px;
         background: var(--dsw-alias-bg-layer-1);
         color: var(--dsw-alias-label-primary);
         font: inherit;
         text-align: left;
         cursor: pointer;
-        transition: border-color .16s ease, background-color .16s ease;
+        transition: border-color .14s ease, background-color .14s ease;
       }
       .dsrl-picker-trigger:hover { border-color: var(--dsw-alias-border-l2); }
       .dsrl-picker-trigger:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
         outline-offset: 1px;
       }
-      .dsrl-picker-trigger[aria-expanded='true'] { border-color: var(--dsw-alias-border-l2); }
+      .dsrl-picker-trigger[aria-expanded='true'] {
+        border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-border-l2));
+      }
       .dsrl-picker-value {
         display: block;
         min-width: 0;
@@ -634,6 +710,34 @@ window.__ModuleLoader__.load({
         transition: transform .16s ease;
       }
       .dsrl-picker-trigger[aria-expanded='true'] .dsrl-picker-chevron { transform: rotate(180deg); }
+      .dsrl-collapse {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+        padding: 0 10px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: 11px;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+      }
+      .dsrl-collapse:hover {
+        border-color: var(--dsw-alias-border-l2);
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsrl-collapse:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 1px;
+      }
       .dsrl-picker-menu {
         position: absolute;
         top: calc(100% + 6px);
@@ -645,9 +749,9 @@ window.__ModuleLoader__.load({
         overflow-y: auto;
         padding: 5px;
         border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 10px;
+        border-radius: 11px;
         background: var(--dsw-alias-bg-overlay);
-        box-shadow: 0 12px 28px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);
+        box-shadow: 0 14px 34px color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent);
       }
       .dsrl-picker-group + .dsrl-picker-group {
         margin-top: 5px;
@@ -691,6 +795,7 @@ window.__ModuleLoader__.load({
       }
       .dsrl-picker-group-count {
         flex: none;
+        margin-left: auto;
         color: var(--dsw-alias-label-secondary);
         font-weight: 500;
         letter-spacing: 0;
@@ -731,7 +836,7 @@ window.__ModuleLoader__.load({
         outline: 2px solid var(--dsw-alias-brand-primary);
         outline-offset: -2px;
       }
-      .dsrl-picker-option[aria-selected='true'] {
+      .dsrl-picker-option[aria-current='true'] {
         background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent);
       }
       .dsrl-picker-option-row {
@@ -768,7 +873,8 @@ window.__ModuleLoader__.load({
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .dsrl-message { margin-top: 17px; }
+
+      .dsrl-message { padding: 14px 20px 0; }
       .dsrl-message-meta {
         display: flex;
         align-items: center;
@@ -805,48 +911,80 @@ window.__ModuleLoader__.load({
         font-size: 12px;
         line-height: 1.65;
       }
-      .dsrl-section-head {
+
+      /* Category filter: one pill per kind that this view actually holds. */
+      .dsrl-filters {
         display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0 2px;
+      }
+      .dsrl-filter {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
-        margin: 18px 0 9px;
+        gap: 6px;
+        padding: 3px 10px 3px 8px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 999px;
+        background: transparent;
         color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
-        font-weight: 650;
-        letter-spacing: .08em;
-        line-height: 1.4;
+        font: inherit;
+        font-size: 11px;
+        line-height: 1.5;
+        cursor: pointer;
+        transition: border-color .14s ease, background-color .14s ease, color .14s ease;
       }
-      .dsrl-section-head::after {
-        content: '';
-        flex: 1;
-        height: 1px;
-        background: var(--dsw-alias-border-l1);
+      .dsrl-filter:hover {
+        border-color: var(--dsw-alias-border-l2);
+        color: var(--dsw-alias-label-primary);
       }
-      .dsrl-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
+      .dsrl-filter:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 1px;
       }
+      .dsrl-filter[aria-pressed='true'] {
+        border-color: var(--dsrl-cat-line, var(--dsw-alias-border-l2));
+        background: var(--dsrl-cat-soft, var(--dsw-alias-interactive-bg-hover));
+        color: var(--dsrl-cat-color, var(--dsw-alias-label-primary));
+        font-weight: 600;
+      }
+      .dsrl-filter-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--dsrl-cat-color, var(--dsw-alias-label-tertiary));
+      }
+      .dsrl-filter-count {
+        font-variant-numeric: tabular-nums;
+        opacity: .78;
+      }
+      .dsrl-filter-empty {
+        margin: 14px 0 0;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      /* Category tokens, shared by filters, section heads and cards. */
       .dsrl-cat-cite,
       .dsrl-card[data-category='citation'] {
         --dsrl-cat-color: var(--dsw-alias-brand-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-brand-primary) 36%, transparent);
+        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent);
       }
       .dsrl-cat-edit,
       .dsrl-card[data-category='edit'] {
         --dsrl-cat-color: var(--dsw-alias-state-warn-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 11%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 38%, transparent);
+        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
+        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
       }
       .dsrl-cat-command,
       .dsrl-card[data-category='command'] {
         --dsrl-cat-color: var(--dsw-alias-state-success-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-success-primary) 38%, transparent);
+        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent);
       }
       .dsrl-cat-chip {
         display: inline-flex;
@@ -859,28 +997,96 @@ window.__ModuleLoader__.load({
         background: var(--dsrl-cat-soft);
         color: var(--dsrl-cat-color);
       }
+
+      /* Section heads double as disclosure rows. */
+      .dsrl-more { margin-top: 14px; }
+      .dsrl-more-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: .06em;
+        line-height: 1.4;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color .14s ease, color .14s ease;
+      }
+      .dsrl-more-toggle:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsrl-more-toggle:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: -2px;
+      }
+      .dsrl-more-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dsrl-more-count {
+        margin-left: auto;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--dsrl-cat-soft);
+        color: var(--dsrl-cat-color);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .dsrl-more-chevron {
+        flex: none;
+        color: var(--dsw-alias-label-secondary);
+        transition: transform .16s ease;
+      }
+      .dsrl-more-toggle[aria-expanded='true'] .dsrl-more-chevron { transform: rotate(180deg); }
+      .dsrl-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      /* An index card: quiet at rest, category-tinted when touched. */
       .dsrl-card {
         position: relative;
         overflow: hidden;
         border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--dsw-alias-bg-layer-1);
-        transition: border-color .16s ease, background-color .16s ease;
+        transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
       }
       .dsrl-card::before {
         content: '';
         position: absolute;
         inset: 0 auto 0 0;
-        width: 3px;
+        width: 2px;
         background: var(--dsrl-cat-color);
-        opacity: .7;
+        opacity: .5;
         pointer-events: none;
+        transition: width .16s ease, opacity .16s ease;
       }
-      .dsrl-card:hover { border-color: var(--dsw-alias-border-l2); }
+      .dsrl-card:hover { border-color: var(--dsrl-cat-line); }
+      .dsrl-card:hover::before { opacity: .85; }
       .dsrl-card[data-open='true'] {
-        border-color: var(--dsw-alias-border-l2);
-        box-shadow: 0 1px 0 color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
+        border-color: var(--dsrl-cat-line);
+        box-shadow: 0 12px 30px -20px color-mix(in srgb, var(--dsw-alias-label-primary) 46%, transparent);
       }
+      .dsrl-card[data-open='true']::before { width: 3px; opacity: 1; }
       .dsrl-ref {
         display: flex;
         align-items: flex-start;
@@ -888,7 +1094,7 @@ window.__ModuleLoader__.load({
         width: 100%;
         box-sizing: border-box;
         margin: 0;
-        padding: 11px 11px 10px;
+        padding: 10px 11px 9px 13px;
         border: 0;
         border-radius: 0;
         background: transparent;
@@ -906,14 +1112,15 @@ window.__ModuleLoader__.load({
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: 7px;
         color: var(--dsrl-cat-color, var(--dsw-alias-label-secondary));
         background: var(--dsrl-cat-soft, color-mix(in srgb, var(--dsw-alias-label-secondary) 9%, transparent));
+        transition: background-color .14s ease;
       }
       .dsrl-ref:hover .dsrl-icon {
-        background: color-mix(in srgb, var(--dsrl-cat-color, var(--dsw-alias-label-secondary)) 16%, transparent);
+        background: color-mix(in srgb, var(--dsrl-cat-color, var(--dsw-alias-label-secondary)) 20%, transparent);
       }
       .dsrl-ref-copy {
         display: flex;
@@ -925,7 +1132,7 @@ window.__ModuleLoader__.load({
       .dsrl-name-row {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
         min-width: 0;
       }
       .dsrl-name {
@@ -940,31 +1147,30 @@ window.__ModuleLoader__.load({
       .dsrl-path {
         overflow: hidden;
         color: var(--dsw-alias-label-secondary);
+        font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
         font-size: 10.5px;
         line-height: 1.5;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .dsrl-steps {
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-size: 10px;
         line-height: 1.45;
-        opacity: .82;
       }
       .dsrl-badge {
         flex: none;
-        padding: 3px 6px;
-        border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--dsw-alias-label-secondary) 11%, transparent);
         color: var(--dsw-alias-label-secondary);
         font-size: 10px;
-        line-height: 1.15;
+        line-height: 1.35;
       }
       .dsrl-badge.dsrl-cat-badge {
         display: inline-flex;
         align-items: center;
         gap: 3px;
-        border-color: var(--dsrl-cat-line);
         background: var(--dsrl-cat-soft);
         color: var(--dsrl-cat-color);
         font-weight: 600;
@@ -976,23 +1182,23 @@ window.__ModuleLoader__.load({
       }
       .dsrl-chevron {
         flex: none;
-        margin-top: 6px;
-        color: var(--dsw-alias-label-secondary);
+        margin-top: 5px;
+        color: var(--dsw-alias-label-tertiary);
         transition: transform .16s ease;
       }
       .dsrl-card[data-open='true'] .dsrl-chevron { transform: rotate(180deg); }
       .dsrl-quote-wrap {
-        margin: 0 12px 12px 49px;
+        margin: 0 12px 11px 49px;
         padding-left: 11px;
-        border-left: 2px solid var(--dsw-alias-border-l2);
+        border-left: 2px solid var(--dsrl-cat-line, var(--dsw-alias-border-l2));
       }
       .dsrl-quote-label {
         display: block;
         margin-bottom: 3px;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: .05em;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 9.5px;
+        font-weight: 650;
+        letter-spacing: .08em;
         line-height: 1.4;
       }
       .dsrl-quote {
@@ -1020,17 +1226,24 @@ window.__ModuleLoader__.load({
         font-size: 10px;
         line-height: 1.5;
       }
+
+      /* Source excerpt: an inset page with a toolbar and marked lines. */
       .dsrl-source {
         border-top: 1px solid var(--dsw-alias-border-l1);
-        background: color-mix(in srgb, var(--dsw-alias-bg-base) 62%, var(--dsw-alias-bg-layer-2));
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 66%, var(--dsw-alias-bg-layer-2));
+        animation: dsrl-reveal .18s ease-out both;
+      }
+      @keyframes dsrl-reveal {
+        from { opacity: 0; transform: translateY(-3px); }
+        to { opacity: 1; transform: none; }
       }
       .dsrl-source-bar {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
         gap: 8px;
         flex-wrap: wrap;
-        padding: 8px 12px 8px 13px;
+        padding: 7px 11px 7px 13px;
         border-bottom: 1px solid var(--dsw-alias-border-l1);
       }
       .dsrl-source-heading {
@@ -1048,7 +1261,11 @@ window.__ModuleLoader__.load({
         font-weight: 650;
         letter-spacing: .03em;
       }
-      .dsrl-source-meta { color: var(--dsw-alias-label-secondary); opacity: .82; }
+      .dsrl-source-meta {
+        color: var(--dsw-alias-label-secondary);
+        font-variant-numeric: tabular-nums;
+        opacity: .82;
+      }
       .dsrl-source-dot {
         width: 3px;
         height: 3px;
@@ -1056,21 +1273,29 @@ window.__ModuleLoader__.load({
         background: var(--dsw-alias-label-secondary);
         opacity: .5;
       }
+      .dsrl-source-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+      }
       .dsrl-copy {
         display: inline-flex;
         align-items: center;
         gap: 4px;
         flex: none;
         margin: 0;
-        padding: 3px 6px;
+        padding: 3px 7px;
         border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 5px;
+        border-radius: 6px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
         font-size: 10px;
         line-height: 1.4;
+        white-space: nowrap;
         cursor: pointer;
+        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
       }
       .dsrl-copy:hover {
         border-color: var(--dsw-alias-border-l2);
@@ -1098,8 +1323,12 @@ window.__ModuleLoader__.load({
         padding: 0 12px 0 0;
       }
       .dsrl-line[data-cited='true'] {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
         box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary);
+      }
+      .dsrl-line[data-cited='true'] .dsrl-lineno {
+        color: var(--dsw-alias-brand-primary);
+        opacity: 1;
       }
       .dsrl-lineno {
         padding-right: 10px;
@@ -1166,16 +1395,24 @@ window.__ModuleLoader__.load({
       @keyframes dsrl-spin { to { transform: rotate(360deg); } }
       .dsrl-retry {
         margin: 2px 0 0;
-        padding: 4px 8px;
+        padding: 4px 9px;
         border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 5px;
+        border-radius: 6px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
         font-size: 11px;
         cursor: pointer;
+        transition: color .14s ease, border-color .14s ease;
       }
-      .dsrl-retry:hover { color: var(--dsw-alias-label-primary); }
+      .dsrl-retry:hover {
+        border-color: var(--dsw-alias-border-l2);
+        color: var(--dsw-alias-label-primary);
+      }
+      .dsrl-retry:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 1px;
+      }
       .dsrl-dir-list {
         display: flex;
         flex-direction: column;
@@ -1206,52 +1443,6 @@ window.__ModuleLoader__.load({
         font-family: inherit;
         font-size: 10px;
       }
-      .dsrl-more { margin-top: 16px; }
-      .dsrl-more-toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        max-width: 100%;
-        margin: 0 0 2px;
-        padding: 5px 2px;
-        border: 0;
-        background: transparent;
-        color: var(--dsw-alias-label-secondary);
-        font: inherit;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .03em;
-        line-height: 1.5;
-        cursor: pointer;
-      }
-      .dsrl-more-label {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .dsrl-more-toggle:hover { color: var(--dsw-alias-label-primary); }
-      .dsrl-more-toggle:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 2px;
-        border-radius: 4px;
-      }
-      .dsrl-more-mark {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 16px;
-        height: 16px;
-        box-sizing: border-box;
-        border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 4px;
-        font-size: 13px;
-        font-weight: 400;
-        line-height: 1;
-      }
-      .dsrl-more-chevron { margin-left: auto; transition: transform .16s ease; }
-      .dsrl-more-toggle[aria-expanded='true'] .dsrl-more-chevron { transform: rotate(180deg); }
-      .dsrl-list-read { margin-top: 7px; }
       .dsrl-empty {
         display: flex;
         flex-direction: column;
@@ -1287,23 +1478,39 @@ window.__ModuleLoader__.load({
       }
       .dsrl-linkbtn {
         margin-top: 12px;
-        padding: 5px 9px;
+        padding: 5px 10px;
         border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 6px;
+        border-radius: 7px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
         font-size: 11.5px;
         cursor: pointer;
+        transition: color .14s ease, background-color .14s ease;
       }
-      .dsrl-linkbtn:hover { color: var(--dsw-alias-label-primary); }
+      .dsrl-linkbtn:hover {
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsrl-linkbtn:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 1px;
+      }
 
       @media (max-width: 420px) {
-        .dsrl-inner { padding: 18px 14px 32px; }
+        .dsrl-head { padding: 16px 14px 10px; }
+        .dsrl-nav { padding: 8px 14px 10px; }
+        .dsrl-message { padding: 12px 14px 0; }
         .dsrl-quote-wrap { margin-left: 42px; }
+        .dsrl-eyebrow { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .dsrl-card, .dsrl-chevron, .dsrl-more-chevron { transition: none; }
+        .dsrl-card, .dsrl-card::before, .dsrl-chevron, .dsrl-more-chevron,
+        .dsrl-info, .dsrl-filter, .dsrl-collapse, .dsrl-copy, .dsrl-retry,
+        .dsrl-linkbtn, .dsrl-icon, .dsrl-picker-chevron, .dsrl-picker-group-chevron {
+          transition: none;
+        }
+        .dsrl-source { animation: none; }
       }
     `
 
@@ -2032,14 +2239,25 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function PanelHeader({ t }) {
+    function PanelHeader({ t, defaultOpen }) {
+      // The explanation earns its place only until the panel holds something;
+      // after that it folds into one button so the records start higher up.
+      const [open, setOpen] = React.useState(defaultOpen === true)
       return h('header', { className: 'dsrl-head' },
-        h('div', { className: 'dsrl-eyebrow' },
-          h('span', { className: 'dsrl-eyebrow-icon' }, h(PaperQuoteIcon, { size: 15 })),
-          h('span', null, t('eyebrow'))
+        h('div', { className: 'dsrl-head-row' },
+          h('span', { className: 'dsrl-eyebrow-icon' }, h(PaperQuoteIcon, { size: 14 })),
+          h('h1', { className: 'dsrl-title' }, t('title')),
+          h('span', { className: 'dsrl-eyebrow' }, t('eyebrow')),
+          h('button', {
+            type: 'button',
+            className: 'dsrl-info',
+            'aria-expanded': open,
+            'aria-label': t('about'),
+            title: t('about'),
+            onClick: () => setOpen(value => !value),
+          }, 'i')
         ),
-        h('h1', { className: 'dsrl-title' }, t('title')),
-        h('p', { className: 'dsrl-intro' }, t('intro'))
+        open ? h('p', { className: 'dsrl-intro' }, t('intro')) : null
       )
     }
 
@@ -2213,6 +2431,19 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // The excerpt opens a few lines above the citation, so a reader who
+      // scrolled away can come back to the marked lines in one step.
+      const sourceWrapRef = React.useRef(null)
+      const jumpToCited = () => {
+        const wrap = sourceWrapRef.current
+        if (wrap === null) return
+        const target = wrap.querySelector('.dsrl-line[data-cited="true"]')
+        if (target === null || typeof target.scrollIntoView !== 'function') return
+        const calm = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        target.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
+      }
+
       const meta = source.status === 'ok' ? sourceRange(t, ref, source.page) : ''
       const format = formatOfRef(ref)
       const icon = format === 'code'
@@ -2273,7 +2504,7 @@ window.__ModuleLoader__.load({
           : h('div', { className: 'dsrl-quote-wrap dsrl-tool-origin' },
               h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
             ),
-        expanded ? h('div', { className: 'dsrl-source', id: sourceId, role: 'region', 'aria-label': t('source') },
+        expanded ? h('div', { className: 'dsrl-source', id: sourceId, role: 'region', 'aria-label': t('source'), ref: sourceWrapRef },
           h('div', { className: 'dsrl-source-bar' },
             h('div', { className: 'dsrl-source-heading' },
               h('span', { className: 'dsrl-source-label' }, t('source')),
@@ -2286,9 +2517,14 @@ window.__ModuleLoader__.load({
                   )
                 : null
             ),
-            h('button', { type: 'button', className: 'dsrl-copy', onClick: copyPath },
-              h(CopyIcon, { size: 12 }),
-              copyState === 'copied' ? t('copied') : copyState === 'failed' ? t('copyFailed') : t('copyPath')
+            h('div', { className: 'dsrl-source-actions' },
+              source.status === 'ok' && ref.line !== null
+                ? h('button', { type: 'button', className: 'dsrl-copy', onClick: jumpToCited }, t('jumpToCited'))
+                : null,
+              h('button', { type: 'button', className: 'dsrl-copy', onClick: copyPath },
+                h(CopyIcon, { size: 12 }),
+                copyState === 'copied' ? t('copied') : copyState === 'failed' ? t('copyFailed') : t('copyPath')
+              )
             )
           ),
           h(SourceBody, { source, ref, t, onRetry: () => setAttempt(value => value + 1) })
@@ -2306,6 +2542,7 @@ window.__ModuleLoader__.load({
       const counts = countsForRefs(refs)
       const countNodes = refCountNodes(t, counts)
       const hasCounts = countNodes.length > 0
+      const [showReply, setShowReply] = React.useState(true)
       const [showRead, setShowRead] = React.useState(
         message.aggregate === true
           || (replyRefs.length === 0 && readRefs.length > 0 && editRefs.length === 0 && otherRefs.length === 0)
@@ -2314,6 +2551,20 @@ window.__ModuleLoader__.load({
       const [showOther, setShowOther] = React.useState(
         message.aggregate === true || (citedRefs.length === 0 && editRefs.length === 0 && otherRefs.length > 0)
       )
+      // One pill per kind this view actually holds; a view with a single kind
+      // needs no filter row at all.
+      const [filter, setFilter] = React.useState('all')
+      const filters = [
+        { id: 'all', label: t('filterAll'), count: refs.length, cat: null },
+        { id: 'citation', label: t('filterCite'), count: citedRefs.length, cat: 'cite' },
+        { id: 'edit', label: t('filterEdit'), count: editRefs.length, cat: 'edit' },
+        { id: 'command', label: t('filterCommand'), count: otherRefs.length, cat: 'command' },
+      ].filter(entry => entry.id === 'all' || entry.count > 0)
+      const showFilters = filters.length > 2
+      const visible = section => filter === 'all'
+        || (filter === 'citation' && (section === 'reply' || section === 'read'))
+        || (filter === 'edit' && section === 'edit')
+        || (filter === 'command' && section === 'other')
       const sectionKey = (section, ref) => `${section}:${ref.key}`
       const firstKey = replyRefs.length > 0
         ? sectionKey('reply', replyRefs[0])
@@ -2343,18 +2594,18 @@ window.__ModuleLoader__.load({
           workspaceHostId,
         })
       }
-      const sectionToggle = (section, list, open, setOpen, label, listClass, category, icon) => list.length > 0
-        ? h('div', { className: 'dsrl-more' },
+      const sectionToggle = (section, list, open, setOpen, label, listClass, category, icon) => visible(section) && list.length > 0
+        ? h('div', { className: `dsrl-more dsrl-cat-${category}` },
             h('button', {
               type: 'button',
-              className: `dsrl-more-toggle dsrl-cat-${category}`,
+              className: 'dsrl-more-toggle',
               'aria-expanded': open,
               title: label,
               onClick: () => setOpen(value => !value),
             },
-              h('span', { className: 'dsrl-more-mark', 'aria-hidden': true }, open ? '−' : '+'),
               h('span', { className: 'dsrl-cat-chip', 'aria-hidden': true }, icon),
               h('span', { className: 'dsrl-more-label' }, label),
+              h('span', { className: 'dsrl-more-count' }, String(list.length)),
               h(ChevronDownIcon, { className: 'dsrl-more-chevron', size: 13 })
             ),
             open ? h('ul', { className: `dsrl-list ${listClass || ''}`.trim() }, list.map(cardFor(section))) : null
@@ -2368,8 +2619,9 @@ window.__ModuleLoader__.load({
               ? t('turnAllTitle', { turn: message.turn })
               : t('replyMeta', { turn: message.turn, step: message.step })
           ),
-          hasCounts ? h('span', { className: 'dsrl-meta-dot', 'aria-hidden': true }) : null,
-          hasCounts ? h('span', { className: 'dsrl-meta-counts' }, countNodes) : null,
+          // The filter pills already carry the counts when they are shown.
+          !showFilters && hasCounts ? h('span', { className: 'dsrl-meta-dot', 'aria-hidden': true }) : null,
+          !showFilters && hasCounts ? h('span', { className: 'dsrl-meta-counts' }, countNodes) : null,
           message.aggregate === true
             ? h(React.Fragment, null,
                 h('span', { className: 'dsrl-meta-dot', 'aria-hidden': true }),
@@ -2378,15 +2630,22 @@ window.__ModuleLoader__.load({
             : null
         ),
         message.preview ? h('p', { className: 'dsrl-message-preview' }, message.preview) : null,
-        replyRefs.length > 0
-          ? h(React.Fragment, null,
-              h('h2', { className: 'dsrl-section-head dsrl-cat-cite' },
-                h('span', { className: 'dsrl-cat-chip', 'aria-hidden': true }, h(PaperQuoteIcon, { size: 12 })),
-                t('replySection')
-              ),
-              h('ul', { className: 'dsrl-list' }, replyRefs.map(cardFor('reply')))
+        showFilters
+          ? h('div', { className: 'dsrl-filters', role: 'group', 'aria-label': t('filterLabel') },
+              filters.map(entry => h('button', {
+                key: entry.id,
+                type: 'button',
+                className: `dsrl-filter${entry.cat === null ? '' : ` dsrl-cat-${entry.cat}`}`,
+                'aria-pressed': filter === entry.id,
+                onClick: () => setFilter(entry.id),
+              },
+                entry.cat === null ? null : h('span', { className: 'dsrl-filter-dot', 'aria-hidden': true }),
+                h('span', null, entry.label),
+                h('span', { className: 'dsrl-filter-count' }, String(entry.count))
+              ))
             )
           : null,
+        sectionToggle('reply', replyRefs, showReply, setShowReply, t('replySection'), '', 'cite', h(PaperQuoteIcon, { size: 12 })),
         sectionToggle('read', readRefs, showRead, setShowRead, t('alsoRead', { n: readRefs.length }), 'dsrl-list-read', 'cite', h(PaperQuoteIcon, { size: 12 })),
         sectionToggle('edit', editRefs, showEdits, setShowEdits, t('editRecords', { n: editRefs.length }), 'dsrl-list-edit', 'edit', h(EditIcon, { size: 12 })),
         sectionToggle('other', otherRefs, showOther, setShowOther, t('otherRecords', { n: otherRefs.length }), 'dsrl-list-other', 'command', h(CommandIcon, { size: 12 })),
@@ -2426,6 +2685,7 @@ window.__ModuleLoader__.load({
         : undefined
       const pickerId = React.useId()
       const pickerRef = React.useRef(null)
+      const pickerMenuRef = React.useRef(null)
       const pickerTriggerRef = React.useRef(null)
       const revealTokenRef = React.useRef(0)
       const autoExpandedTurnRef = React.useRef(null)
@@ -2472,6 +2732,32 @@ window.__ModuleLoader__.load({
           document.removeEventListener('keydown', onKeyDown)
         }
       }, [pickerOpen])
+
+      // Opening the menu puts the keyboard on the current choice, so the
+      // arrow keys can move from there without a mouse.
+      React.useEffect(() => {
+        if (!pickerOpen) return
+        const menu = pickerMenuRef.current
+        if (menu === null) return
+        const current = menu.querySelector('.dsrl-picker-option[aria-current="true"]')
+        const fallback = menu.querySelector('.dsrl-picker-option')
+        const target = current !== null && current.offsetParent !== null ? current : fallback
+        if (target !== null && target.offsetParent !== null) target.focus({ preventScroll: true })
+      }, [pickerOpen])
+
+      const onMenuKeyDown = event => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+        const menu = pickerMenuRef.current
+        if (menu === null) return
+        const items = Array.from(menu.querySelectorAll('button')).filter(node => node.offsetParent !== null)
+        if (items.length === 0) return
+        const index = items.indexOf(document.activeElement)
+        const next = event.key === 'ArrowDown'
+          ? items[(index + 1) % items.length]
+          : items[(index - 1 + items.length) % items.length]
+        event.preventDefault()
+        next.focus()
+      }
 
       const allMessages = projection && Array.isArray(projection.messages) ? projection.messages : []
       const groups = groupMessagesByTurn(allMessages)
@@ -2608,10 +2894,14 @@ window.__ModuleLoader__.load({
             return next
           })
         }
+        // `undefined` means the first record opened by default, `null` means
+        // everything is folded.
+        const hasExpandedCard = selectedView.refs.length > 0 && expandedKey !== null
         content = h(React.Fragment, null,
           h('nav', { className: 'dsrl-nav', 'aria-label': t('historyLabel') },
             h('label', { className: 'dsrl-nav-label', htmlFor: pickerId }, t('historyLabel')),
-            h('div', { className: 'dsrl-picker', ref: pickerRef },
+            h('div', { className: 'dsrl-nav-row' },
+              h('div', { className: 'dsrl-picker', ref: pickerRef },
               h('button', {
                 id: pickerId,
                 ref: pickerTriggerRef,
@@ -2632,6 +2922,8 @@ window.__ModuleLoader__.load({
                     className: 'dsrl-picker-menu',
                     role: 'group',
                     'aria-label': t('historyLabel'),
+                    ref: pickerMenuRef,
+                    onKeyDown: onMenuKeyDown,
                   },
                   pickerGroups.map(group => {
                     const expanded = expandedPickerTurns.has(group.turn)
@@ -2686,6 +2978,14 @@ window.__ModuleLoader__.load({
                   })
                 )
                 : null
+              ),
+              hasExpandedCard
+                ? h('button', {
+                    type: 'button',
+                    className: 'dsrl-collapse',
+                    onClick: () => setExpandedKey(null),
+                  }, t('collapseAll'))
+                : null
             )
           ),
           h('section', { className: 'dsrl-message' },
@@ -2708,7 +3008,7 @@ window.__ModuleLoader__.load({
       return h('section', { className: 'dsrl-root', 'data-reference-lens': 'true', 'aria-label': t('title') },
         h('style', null, CSS),
         h('div', { className: 'dsrl-inner' },
-          h(PanelHeader, { t }),
+          h(PanelHeader, { t, defaultOpen: turnsWithRefs.length === 0 }),
           content
         )
       )
