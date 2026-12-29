@@ -1,4 +1,4 @@
-# 引用 · Reference Lens
+# 引用索引 · Reference Lens
 
 一个安装在当前 DeepSeek Harness 配置里的插件：每次助手回复后，把整轮及每个步骤中提到、查阅或操作过的文件与具体原文放进右侧栏，方便核对依据。
 

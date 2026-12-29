@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "References",
+    "title": "Reference Lens",
     "description": "See the files, code, and documents referenced or edited by each assistant reply and thought step, with their source text, in a right-sidebar panel.",
     "detail": "docs/DETAIL.md"
   }
