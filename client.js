@@ -434,6 +434,7 @@ window.__ModuleLoader__.load({
       collapseAll: '收起全部',
       jumpToCited: '定位引用行',
       about: '面板说明',
+      stepsCountTag: '{n} 步',
       directory: '文件夹',
       uncategorized: '其他内容',
     }
@@ -523,69 +524,77 @@ window.__ModuleLoader__.load({
       collapseAll: 'Collapse all',
       jumpToCited: 'Jump to cited line',
       about: 'About this panel',
+      stepsCountTag: '{n} steps',
       directory: 'Folder',
       uncategorized: 'Other content',
     }
 
     const CSS = `
+      /* IDE-style side view: dense rows, flat surfaces, one accent per kind. */
       .dsrl-root {
         height: 100%;
         overflow: auto;
-        scroll-padding-top: 92px;
         background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary);
-        font-size: 13px;
-        line-height: 1.55;
+        font-size: 12.5px;
+        line-height: 1.5;
         -webkit-font-smoothing: antialiased;
       }
       .dsrl-inner {
+        display: flex;
+        flex-direction: column;
         box-sizing: border-box;
         width: 100%;
-        max-width: 860px;
-        margin: 0 auto;
-        padding: 0 0 44px;
+        min-height: 100%;
       }
 
-      /* Header: one compact row; the explanation folds away. */
-      .dsrl-head { padding: 18px 20px 12px; }
-      .dsrl-head-row {
+      /* View title bar, like a sidebar view header. */
+      .dsrl-titlebar {
+        position: sticky;
+        top: 0;
+        z-index: 14;
         display: flex;
         align-items: center;
-        gap: 10px;
-        min-width: 0;
+        gap: 7px;
+        box-sizing: border-box;
+        height: 33px;
+        padding: 0 6px 0 11px;
+        background: var(--dsw-alias-bg-base);
+        border-bottom: 1px solid var(--dsw-alias-border-l1);
       }
-      .dsrl-eyebrow-icon {
+      .dsrl-titlebar-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 24px;
-        height: 24px;
-        border-radius: 7px;
         color: var(--dsw-alias-brand-primary);
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
       }
       .dsrl-title {
         margin: 0;
-        font-family: var(--dsh-font-family-text, Georgia, 'Noto Serif SC', 'Songti SC', serif);
-        font-size: 21px;
-        font-weight: 600;
-        line-height: 1.2;
-        letter-spacing: -.02em;
+        font-size: 11.5px;
+        font-weight: 650;
+        letter-spacing: .07em;
+        line-height: 1;
+        text-transform: uppercase;
         color: var(--dsw-alias-label-primary);
       }
-      .dsrl-eyebrow {
-        margin-left: auto;
-        overflow: hidden;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 9.5px;
-        font-weight: 650;
-        letter-spacing: .18em;
-        line-height: 1;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+      .dsrl-title-total {
+        flex: none;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent);
+        color: var(--dsw-alias-label-secondary);
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.5;
       }
-      .dsrl-info {
+      .dsrl-titlebar-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+      }
+      .dsrl-iconbtn {
         appearance: none;
         -webkit-appearance: none;
         display: inline-flex;
@@ -595,167 +604,121 @@ window.__ModuleLoader__.load({
         width: 22px;
         height: 22px;
         padding: 0;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 50%;
+        border: 0;
+        border-radius: 5px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
-        font: inherit;
-        font-size: 11px;
-        line-height: 1;
         cursor: pointer;
-        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+        transition: background-color .12s ease, color .12s ease;
       }
-      .dsrl-info:hover {
-        border-color: var(--dsw-alias-border-l2);
+      .dsrl-iconbtn:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
         color: var(--dsw-alias-label-primary);
       }
-      .dsrl-info[aria-expanded='true'] {
-        border-color: var(--dsw-alias-brand-primary);
+      .dsrl-iconbtn[aria-expanded='true'] {
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
         color: var(--dsw-alias-brand-primary);
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
       }
-      .dsrl-info:focus-visible {
+      .dsrl-iconbtn:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 2px;
+        outline-offset: -2px;
       }
-      .dsrl-intro {
-        margin: 10px 0 0;
-        max-width: 62ch;
+      .dsrl-description {
+        margin: 0;
+        padding: 9px 12px 10px;
+        border-bottom: 1px solid var(--dsw-alias-border-l1);
+        background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
         color: var(--dsw-alias-label-secondary);
-        font-size: 12px;
-        line-height: 1.7;
+        font-size: 11.5px;
+        line-height: 1.65;
       }
 
-      /* Sticky context bar: the step selector stays reachable while reading. */
+      /* Toolbar: step selector plus the kind filter, both always reachable. */
       .dsrl-nav {
         position: sticky;
-        top: 0;
-        z-index: 12;
-        padding: 9px 20px 11px;
-        border-top: 1px solid transparent;
-        border-bottom: 1px solid var(--dsw-alias-border-l1);
-        background: color-mix(in srgb, var(--dsw-alias-bg-base) 94%, transparent);
-        backdrop-filter: blur(10px) saturate(1.15);
-        -webkit-backdrop-filter: blur(10px) saturate(1.15);
-      }
-      .dsrl-nav-row {
+        top: 33px;
+        z-index: 13;
         display: flex;
-        align-items: stretch;
-        gap: 8px;
+        flex-direction: column;
+        gap: 6px;
+        box-sizing: border-box;
+        padding: 8px 10px 9px;
+        background: var(--dsw-alias-bg-base);
+        border-bottom: 1px solid var(--dsw-alias-border-l1);
       }
-      .dsrl-nav-label {
-        display: block;
-        margin-bottom: 5px;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 9.5px;
-        font-weight: 650;
-        letter-spacing: .14em;
-        line-height: 1.4;
-      }
+      .dsrl-nav-row { display: flex; align-items: stretch; gap: 6px; }
       .dsrl-picker { position: relative; flex: 1; min-width: 0; }
       .dsrl-picker-trigger {
         appearance: none;
         -webkit-appearance: none;
         display: flex;
-        flex-direction: column;
-        gap: 1px;
+        align-items: center;
+        gap: 8px;
         box-sizing: border-box;
         width: 100%;
-        padding: 8px 32px 8px 11px;
+        height: 28px;
+        padding: 0 8px 0 9px;
         border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 9px;
+        border-radius: 6px;
         background: var(--dsw-alias-bg-layer-1);
         color: var(--dsw-alias-label-primary);
         font: inherit;
         text-align: left;
         cursor: pointer;
-        transition: border-color .14s ease, background-color .14s ease;
+        transition: border-color .12s ease, background-color .12s ease;
       }
       .dsrl-picker-trigger:hover { border-color: var(--dsw-alias-border-l2); }
       .dsrl-picker-trigger:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 1px;
+        outline-offset: -1px;
       }
       .dsrl-picker-trigger[aria-expanded='true'] {
-        border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-border-l2));
+        border-color: var(--dsw-alias-brand-primary);
       }
       .dsrl-picker-value {
-        display: block;
-        min-width: 0;
+        flex: none;
+        max-width: 58%;
         overflow: hidden;
-        color: var(--dsw-alias-label-primary);
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 600;
-        line-height: 1.45;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .dsrl-picker-sub {
-        display: block;
+        flex: 1;
         min-width: 0;
         overflow: hidden;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
-        line-height: 1.45;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .dsrl-picker-chevron {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        margin-top: -7px;
+        flex: none;
         color: var(--dsw-alias-label-secondary);
         pointer-events: none;
-        transition: transform .16s ease;
+        transition: transform .12s ease;
       }
       .dsrl-picker-trigger[aria-expanded='true'] .dsrl-picker-chevron { transform: rotate(180deg); }
-      .dsrl-collapse {
-        appearance: none;
-        -webkit-appearance: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        flex: none;
-        padding: 0 10px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 9px;
-        background: transparent;
-        color: var(--dsw-alias-label-secondary);
-        font: inherit;
-        font-size: 11px;
-        line-height: 1.4;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
-      }
-      .dsrl-collapse:hover {
-        border-color: var(--dsw-alias-border-l2);
-        color: var(--dsw-alias-label-primary);
-        background: var(--dsw-alias-interactive-bg-hover);
-      }
-      .dsrl-collapse:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 1px;
-      }
       .dsrl-picker-menu {
         position: absolute;
-        top: calc(100% + 6px);
+        top: calc(100% + 4px);
         right: 0;
         left: 0;
         z-index: 20;
         box-sizing: border-box;
         max-height: min(52vh, 360px);
         overflow-y: auto;
-        padding: 5px;
+        padding: 4px;
         border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 11px;
+        border-radius: 8px;
         background: var(--dsw-alias-bg-overlay);
-        box-shadow: 0 14px 34px color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent);
+        box-shadow: 0 12px 30px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
       }
       .dsrl-picker-group + .dsrl-picker-group {
-        margin-top: 5px;
-        padding-top: 5px;
+        margin-top: 4px;
+        padding-top: 4px;
         border-top: 1px solid var(--dsw-alias-border-l1);
       }
       .dsrl-picker-group-toggle {
@@ -766,15 +729,15 @@ window.__ModuleLoader__.load({
         box-sizing: border-box;
         width: 100%;
         margin: 0;
-        padding: 5px 8px 4px;
+        padding: 4px 7px;
         border: 0;
-        border-radius: 6px;
+        border-radius: 5px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 650;
-        letter-spacing: .1em;
+        letter-spacing: .06em;
         line-height: 1.4;
         text-align: left;
         cursor: pointer;
@@ -796,7 +759,7 @@ window.__ModuleLoader__.load({
       .dsrl-picker-group-count {
         flex: none;
         margin-left: auto;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-weight: 500;
         letter-spacing: 0;
         font-variant-numeric: tabular-nums;
@@ -804,8 +767,8 @@ window.__ModuleLoader__.load({
       }
       .dsrl-picker-group-chevron {
         flex: none;
-        color: var(--dsw-alias-label-secondary);
-        transition: transform .16s ease;
+        color: var(--dsw-alias-label-tertiary);
+        transition: transform .12s ease;
       }
       .dsrl-picker-group-toggle[aria-expanded='false'] .dsrl-picker-group-chevron {
         transform: rotate(-90deg);
@@ -818,13 +781,13 @@ window.__ModuleLoader__.load({
       .dsrl-picker-option {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
         box-sizing: border-box;
         width: 100%;
         margin: 0;
-        padding: 7px 8px;
+        padding: 5px 7px;
         border: 0;
-        border-radius: 7px;
+        border-radius: 5px;
         background: transparent;
         color: var(--dsw-alias-label-primary);
         font: inherit;
@@ -837,7 +800,7 @@ window.__ModuleLoader__.load({
         outline-offset: -2px;
       }
       .dsrl-picker-option[aria-current='true'] {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
       }
       .dsrl-picker-option-row {
         display: flex;
@@ -849,8 +812,7 @@ window.__ModuleLoader__.load({
       .dsrl-picker-option-title {
         min-width: 0;
         overflow: hidden;
-        color: var(--dsw-alias-label-primary);
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 600;
         line-height: 1.45;
         text-overflow: ellipsis;
@@ -858,168 +820,147 @@ window.__ModuleLoader__.load({
       }
       .dsrl-picker-option-count {
         flex: none;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-size: 10.5px;
-        line-height: 1.45;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .dsrl-picker-option-preview {
         display: block;
         overflow: hidden;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-size: 11px;
-        line-height: 1.45;
+        line-height: 1.4;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
-      .dsrl-message { padding: 14px 20px 0; }
-      .dsrl-message-meta {
+      /* Segmented control, one segment per kind present in this view. */
+      .dsrl-filters {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 7px;
+        background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
+      }
+      .dsrl-filter {
+        appearance: none;
+        -webkit-appearance: none;
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+        height: 22px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
         color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
-        line-height: 1.4;
+        font: inherit;
+        font-size: 11.5px;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color .12s ease, color .12s ease;
       }
-      .dsrl-message-kicker {
-        color: var(--dsw-alias-label-secondary);
-        font-weight: 650;
-        letter-spacing: .06em;
+      .dsrl-filter:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
       }
-      .dsrl-meta-dot {
-        width: 3px;
-        height: 3px;
+      .dsrl-filter:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: -2px;
+      }
+      .dsrl-filter[aria-pressed='true'] {
+        background: var(--dsw-alias-bg-layer-1);
+        color: var(--dsw-alias-label-primary);
+        font-weight: 600;
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+      }
+      .dsrl-filter-dot {
+        flex: none;
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
-        background: var(--dsw-alias-label-secondary);
-        opacity: .55;
+        background: var(--dsrl-cat-color, var(--dsw-alias-label-tertiary));
+        opacity: .75;
       }
+      .dsrl-filter[aria-pressed='true'] .dsrl-filter-dot { opacity: 1; }
+      .dsrl-filter-count {
+        flex: none;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .dsrl-filter[aria-pressed='true'] .dsrl-filter-count { color: var(--dsw-alias-label-secondary); }
+
+      /* Inline kind counts inside the step selector and its options. */
       .dsrl-count { font-variant-numeric: tabular-nums; }
       .dsrl-count-cite { color: var(--dsw-alias-brand-primary); }
       .dsrl-count-edit { color: var(--dsw-alias-state-warn-primary); }
       .dsrl-count-command { color: var(--dsw-alias-state-success-primary); }
       .dsrl-count-sep { color: var(--dsw-alias-label-tertiary); }
+
+      /* Kind tokens, shared by segments, group heads and rows. */
+      .dsrl-cat-cite,
+      .dsrl-card[data-category='citation'] {
+        --dsrl-cat-color: var(--dsw-alias-brand-primary);
+        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);
+      }
+      .dsrl-cat-edit,
+      .dsrl-card[data-category='edit'] {
+        --dsrl-cat-color: var(--dsw-alias-state-warn-primary);
+        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 14%, transparent);
+        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, transparent);
+      }
+      .dsrl-cat-command,
+      .dsrl-card[data-category='command'] {
+        --dsrl-cat-color: var(--dsw-alias-state-success-primary);
+        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-success-primary) 14%, transparent);
+        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, transparent);
+      }
+
+      .dsrl-message { flex: 1; padding: 8px 0 14px; }
+      .dsrl-message-meta { display: none; }
       .dsrl-message-preview {
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        margin: 7px 0 0;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 12px;
-        line-height: 1.65;
+        margin: 2px 12px 6px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 11.5px;
+        line-height: 1.55;
       }
 
-      /* Category filter: one pill per kind that this view actually holds. */
-      .dsrl-filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin: 12px 0 2px;
-      }
-      .dsrl-filter {
-        appearance: none;
-        -webkit-appearance: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 10px 3px 8px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 999px;
-        background: transparent;
-        color: var(--dsw-alias-label-secondary);
-        font: inherit;
-        font-size: 11px;
-        line-height: 1.5;
-        cursor: pointer;
-        transition: border-color .14s ease, background-color .14s ease, color .14s ease;
-      }
-      .dsrl-filter:hover {
-        border-color: var(--dsw-alias-border-l2);
-        color: var(--dsw-alias-label-primary);
-      }
-      .dsrl-filter:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 1px;
-      }
-      .dsrl-filter[aria-pressed='true'] {
-        border-color: var(--dsrl-cat-line, var(--dsw-alias-border-l2));
-        background: var(--dsrl-cat-soft, var(--dsw-alias-interactive-bg-hover));
-        color: var(--dsrl-cat-color, var(--dsw-alias-label-primary));
-        font-weight: 600;
-      }
-      .dsrl-filter-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--dsrl-cat-color, var(--dsw-alias-label-tertiary));
-      }
-      .dsrl-filter-count {
-        font-variant-numeric: tabular-nums;
-        opacity: .78;
-      }
-      .dsrl-filter-empty {
-        margin: 14px 0 0;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 12px;
-        line-height: 1.6;
-      }
-
-      /* Category tokens, shared by filters, section heads and cards. */
-      .dsrl-cat-cite,
-      .dsrl-card[data-category='citation'] {
-        --dsrl-cat-color: var(--dsw-alias-brand-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent);
-      }
-      .dsrl-cat-edit,
-      .dsrl-card[data-category='edit'] {
-        --dsrl-cat-color: var(--dsw-alias-state-warn-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
-      }
-      .dsrl-cat-command,
-      .dsrl-card[data-category='command'] {
-        --dsrl-cat-color: var(--dsw-alias-state-success-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent);
-      }
-      .dsrl-cat-chip {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex: none;
-        width: 20px;
-        height: 20px;
-        border-radius: 6px;
-        background: var(--dsrl-cat-soft);
-        color: var(--dsrl-cat-color);
-      }
-
-      /* Section heads double as disclosure rows. */
-      .dsrl-more { margin-top: 14px; }
+      /* Group headers read like tree section rows. */
+      .dsrl-more { margin-top: 4px; }
       .dsrl-more-toggle {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         box-sizing: border-box;
         width: 100%;
+        height: 24px;
         margin: 0;
-        padding: 6px 8px;
+        padding: 0 10px;
         border: 0;
-        border-radius: 8px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 650;
         letter-spacing: .06em;
-        line-height: 1.4;
+        line-height: 1;
         text-align: left;
+        text-transform: uppercase;
         cursor: pointer;
-        transition: background-color .14s ease, color .14s ease;
+        transition: background-color .12s ease, color .12s ease;
       }
       .dsrl-more-toggle:hover {
         background: var(--dsw-alias-interactive-bg-hover);
@@ -1029,6 +970,13 @@ window.__ModuleLoader__.load({
         outline: 2px solid var(--dsw-alias-brand-primary);
         outline-offset: -2px;
       }
+      .dsrl-cat-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        color: var(--dsrl-cat-color);
+      }
       .dsrl-more-label {
         min-width: 0;
         overflow: hidden;
@@ -1037,64 +985,38 @@ window.__ModuleLoader__.load({
       }
       .dsrl-more-count {
         margin-left: auto;
-        padding: 1px 7px;
-        border-radius: 999px;
-        background: var(--dsrl-cat-soft);
-        color: var(--dsrl-cat-color);
+        color: var(--dsw-alias-label-tertiary);
         font-size: 10.5px;
-        font-weight: 600;
+        font-weight: 500;
         letter-spacing: 0;
         font-variant-numeric: tabular-nums;
+        text-transform: none;
       }
       .dsrl-more-chevron {
         flex: none;
-        color: var(--dsw-alias-label-secondary);
-        transition: transform .16s ease;
+        color: var(--dsw-alias-label-tertiary);
+        transition: transform .12s ease;
       }
-      .dsrl-more-toggle[aria-expanded='true'] .dsrl-more-chevron { transform: rotate(180deg); }
+      .dsrl-more-toggle[aria-expanded='false'] .dsrl-more-chevron { transform: rotate(-90deg); }
       .dsrl-list {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        margin: 6px 0 0;
+        margin: 0;
         padding: 0;
         list-style: none;
       }
 
-      /* An index card: quiet at rest, category-tinted when touched. */
-      .dsrl-card {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 12px;
-        background: var(--dsw-alias-bg-layer-1);
-        transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
-      }
-      .dsrl-card::before {
-        content: '';
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 2px;
-        background: var(--dsrl-cat-color);
-        opacity: .5;
-        pointer-events: none;
-        transition: width .16s ease, opacity .16s ease;
-      }
-      .dsrl-card:hover { border-color: var(--dsrl-cat-line); }
-      .dsrl-card:hover::before { opacity: .85; }
-      .dsrl-card[data-open='true'] {
-        border-color: var(--dsrl-cat-line);
-        box-shadow: 0 12px 30px -20px color-mix(in srgb, var(--dsw-alias-label-primary) 46%, transparent);
-      }
-      .dsrl-card[data-open='true']::before { width: 3px; opacity: 1; }
+      /* One file per row, the way a file tree reads. */
+      .dsrl-card { position: relative; }
       .dsrl-ref {
         display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        width: 100%;
+        align-items: center;
+        gap: 6px;
         box-sizing: border-box;
+        width: 100%;
+        min-height: 27px;
         margin: 0;
-        padding: 10px 11px 9px 13px;
+        padding: 3px 10px 3px 6px;
         border: 0;
         border-radius: 0;
         background: transparent;
@@ -1102,70 +1024,68 @@ window.__ModuleLoader__.load({
         font: inherit;
         text-align: left;
         cursor: pointer;
+        transition: background-color .1s ease;
       }
+      .dsrl-ref:hover { background: var(--dsw-alias-interactive-bg-hover); }
       .dsrl-ref:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
         outline-offset: -2px;
       }
+      .dsrl-card[data-open='true'] > .dsrl-ref {
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent);
+        box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary);
+      }
+      .dsrl-chevron {
+        flex: none;
+        color: var(--dsw-alias-label-tertiary);
+        transform: rotate(-90deg);
+        transition: transform .12s ease;
+      }
+      .dsrl-card[data-open='true'] > .dsrl-ref .dsrl-chevron { transform: rotate(0deg); }
       .dsrl-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 26px;
-        height: 26px;
-        border-radius: 7px;
         color: var(--dsrl-cat-color, var(--dsw-alias-label-secondary));
-        background: var(--dsrl-cat-soft, color-mix(in srgb, var(--dsw-alias-label-secondary) 9%, transparent));
-        transition: background-color .14s ease;
       }
-      .dsrl-ref:hover .dsrl-icon {
-        background: color-mix(in srgb, var(--dsrl-cat-color, var(--dsw-alias-label-secondary)) 20%, transparent);
-      }
-      .dsrl-ref-copy {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        flex: 1;
-        min-width: 0;
-      }
-      .dsrl-name-row {
+      .dsrl-tags {
         display: flex;
         align-items: center;
-        gap: 6px;
-        min-width: 0;
+        gap: 4px;
+        flex: none;
+        margin-left: auto;
       }
       .dsrl-name {
+        flex: none;
+        max-width: 60%;
         overflow: hidden;
-        color: var(--dsw-alias-label-primary);
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 12.5px;
+        font-weight: 500;
         line-height: 1.45;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .dsrl-path {
+        flex: 1;
+        min-width: 0;
         overflow: hidden;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
-        font-size: 10.5px;
-        line-height: 1.5;
+        font-size: 11px;
+        line-height: 1.45;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .dsrl-steps {
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 10px;
-        line-height: 1.45;
-      }
       .dsrl-badge {
         flex: none;
-        padding: 2px 7px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--dsw-alias-label-secondary) 11%, transparent);
+        height: 16px;
+        padding: 0 5px;
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent);
         color: var(--dsw-alias-label-secondary);
         font-size: 10px;
-        line-height: 1.35;
+        line-height: 16px;
       }
       .dsrl-badge.dsrl-cat-badge {
         display: inline-flex;
@@ -1177,166 +1097,153 @@ window.__ModuleLoader__.load({
       }
       .dsrl-cat-badge svg {
         flex: none;
-        width: 11px;
-        height: 11px;
+        width: 10px;
+        height: 10px;
       }
-      .dsrl-chevron {
-        flex: none;
-        margin-top: 5px;
-        color: var(--dsw-alias-label-tertiary);
-        transition: transform .16s ease;
-      }
-      .dsrl-card[data-open='true'] .dsrl-chevron { transform: rotate(180deg); }
       .dsrl-quote-wrap {
-        margin: 0 12px 11px 49px;
-        padding-left: 11px;
+        margin: 0 10px 8px 28px;
+        padding: 6px 9px;
         border-left: 2px solid var(--dsrl-cat-line, var(--dsw-alias-border-l2));
+        border-radius: 0 5px 5px 0;
+        background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
       }
       .dsrl-quote-label {
         display: block;
-        margin-bottom: 3px;
+        margin-bottom: 2px;
         color: var(--dsw-alias-label-tertiary);
-        font-size: 9.5px;
+        font-size: 10px;
         font-weight: 650;
-        letter-spacing: .08em;
+        letter-spacing: .06em;
         line-height: 1.4;
+        text-transform: uppercase;
       }
       .dsrl-quote {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-        overflow: hidden;
         margin: 0;
         color: var(--dsw-alias-label-primary);
-        font-family: var(--dsh-font-family-text, Georgia, 'Noto Serif SC', 'Songti SC', serif);
-        font-size: 12.5px;
-        line-height: 1.7;
-      }
-      .dsrl-card[data-open='true'] .dsrl-quote {
-        display: block;
-        -webkit-line-clamp: unset;
-        overflow: visible;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
       }
       .dsrl-tool-origin { border-left-color: var(--dsw-alias-border-l1); }
       .dsrl-origin {
         display: block;
-        margin-top: 3px;
-        color: var(--dsw-alias-label-secondary);
+        margin-top: 2px;
+        color: var(--dsw-alias-label-tertiary);
         font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
-        font-size: 10px;
+        font-size: 10.5px;
         line-height: 1.5;
       }
 
-      /* Source excerpt: an inset page with a toolbar and marked lines. */
+      /* The excerpt is an embedded editor: path bar, gutter, marked lines. */
       .dsrl-source {
-        border-top: 1px solid var(--dsw-alias-border-l1);
-        background: color-mix(in srgb, var(--dsw-alias-bg-base) 66%, var(--dsw-alias-bg-layer-2));
-        animation: dsrl-reveal .18s ease-out both;
-      }
-      @keyframes dsrl-reveal {
-        from { opacity: 0; transform: translateY(-3px); }
-        to { opacity: 1; transform: none; }
+        margin: 0 10px 10px 28px;
+        overflow: hidden;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 6px;
+        background: var(--dsw-alias-bg-layer-1);
       }
       .dsrl-source-bar {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 8px;
-        flex-wrap: wrap;
-        padding: 7px 11px 7px 13px;
+        padding: 4px 6px 4px 9px;
         border-bottom: 1px solid var(--dsw-alias-border-l1);
+        background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
       }
       .dsrl-source-heading {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 4px 8px;
+        gap: 7px;
+        flex: 1;
         min-width: 0;
         color: var(--dsw-alias-label-secondary);
         font-size: 10.5px;
         line-height: 1.5;
       }
       .dsrl-source-label {
+        min-width: 0;
+        overflow: hidden;
         color: var(--dsw-alias-label-secondary);
-        font-weight: 650;
-        letter-spacing: .03em;
+        font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .dsrl-source-meta {
-        color: var(--dsw-alias-label-secondary);
+        flex: none;
+        color: var(--dsw-alias-label-tertiary);
         font-variant-numeric: tabular-nums;
-        opacity: .82;
       }
       .dsrl-source-dot {
+        flex: none;
         width: 3px;
         height: 3px;
         border-radius: 50%;
-        background: var(--dsw-alias-label-secondary);
-        opacity: .5;
+        background: var(--dsw-alias-label-tertiary);
+        opacity: .6;
       }
       .dsrl-source-actions {
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin-left: auto;
+        gap: 4px;
+        flex: none;
       }
       .dsrl-copy {
         display: inline-flex;
         align-items: center;
         gap: 4px;
         flex: none;
-        margin: 0;
-        padding: 3px 7px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 6px;
+        height: 20px;
+        padding: 0 6px;
+        border: 1px solid transparent;
+        border-radius: 4px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
-        font-size: 10px;
-        line-height: 1.4;
+        font-size: 10.5px;
+        line-height: 1;
         white-space: nowrap;
         cursor: pointer;
-        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+        transition: background-color .12s ease, color .12s ease, border-color .12s ease;
       }
       .dsrl-copy:hover {
-        border-color: var(--dsw-alias-border-l2);
+        border-color: var(--dsw-alias-border-l1);
+        background: var(--dsw-alias-interactive-bg-hover);
         color: var(--dsw-alias-label-primary);
-        background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
       }
       .dsrl-copy:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 1px;
+        outline-offset: -1px;
       }
       .dsrl-code {
-        max-height: min(52vh, 560px);
+        max-height: min(50vh, 480px);
         overflow: auto;
         margin: 0;
-        padding: 8px 0;
+        padding: 4px 0;
         font-family: var(--dsh-font-family-code, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace);
         font-size: 11.5px;
-        line-height: 1.62;
+        line-height: 1.6;
         tab-size: 2;
       }
       .dsrl-line {
         display: grid;
-        grid-template-columns: 43px minmax(0, 1fr);
+        grid-template-columns: 46px minmax(0, 1fr);
         align-items: start;
-        padding: 0 12px 0 0;
+        padding: 0 10px 0 0;
       }
       .dsrl-line[data-cited='true'] {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);
         box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary);
-      }
-      .dsrl-line[data-cited='true'] .dsrl-lineno {
-        color: var(--dsw-alias-brand-primary);
-        opacity: 1;
       }
       .dsrl-lineno {
         padding-right: 10px;
-        color: var(--dsw-alias-label-secondary);
-        opacity: .56;
+        color: var(--dsw-alias-label-tertiary);
         text-align: right;
         user-select: none;
         font-variant-numeric: tabular-nums;
+      }
+      .dsrl-line[data-cited='true'] .dsrl-lineno {
+        color: var(--dsw-alias-brand-primary);
+        font-weight: 600;
       }
       .dsrl-linetext {
         min-width: 0;
@@ -1347,26 +1254,22 @@ window.__ModuleLoader__.load({
       .dsrl-line[data-heading='true'] .dsrl-linetext { font-weight: 650; }
       .dsrl-note {
         margin: 0;
-        padding: 8px 13px 10px;
+        padding: 5px 9px 6px;
         border-top: 1px solid var(--dsw-alias-border-l1);
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
-        line-height: 1.55;
-      }
-      .dsrl-note-edit {
-        padding-top: 0;
-        border-top: 0;
         color: var(--dsw-alias-label-tertiary);
+        font-size: 10.5px;
+        line-height: 1.5;
       }
+      .dsrl-note-edit { border-top: 0; padding-top: 0; }
       .dsrl-state {
         display: flex;
         align-items: flex-start;
         flex-wrap: wrap;
-        gap: 6px 9px;
-        padding: 14px 13px;
+        gap: 5px 8px;
+        padding: 12px 10px;
         color: var(--dsw-alias-label-secondary);
-        font-size: 12px;
-        line-height: 1.6;
+        font-size: 11.5px;
+        line-height: 1.55;
       }
       .dsrl-state-title {
         flex-basis: 100%;
@@ -1376,17 +1279,16 @@ window.__ModuleLoader__.load({
       .dsrl-state-detail { flex-basis: 100%; color: var(--dsw-alias-label-secondary); }
       .dsrl-error-code {
         flex-basis: 100%;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-family: var(--dsh-font-family-code, Consolas, monospace);
         font-size: 10px;
-        opacity: .7;
       }
       .dsrl-spinner {
         flex: none;
         display: inline-block;
-        width: 13px;
-        height: 13px;
-        margin-top: 3px;
+        width: 12px;
+        height: 12px;
+        margin-top: 2px;
         border: 2px solid var(--dsw-alias-border-l2);
         border-top-color: var(--dsw-alias-brand-primary);
         border-radius: 50%;
@@ -1395,32 +1297,32 @@ window.__ModuleLoader__.load({
       @keyframes dsrl-spin { to { transform: rotate(360deg); } }
       .dsrl-retry {
         margin: 2px 0 0;
-        padding: 4px 9px;
+        height: 22px;
+        padding: 0 8px;
         border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 6px;
+        border-radius: 5px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
         font-size: 11px;
         cursor: pointer;
-        transition: color .14s ease, border-color .14s ease;
+        transition: color .12s ease, background-color .12s ease;
       }
       .dsrl-retry:hover {
-        border-color: var(--dsw-alias-border-l2);
         color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-interactive-bg-hover);
       }
       .dsrl-retry:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 1px;
+        outline-offset: -1px;
       }
       .dsrl-dir-list {
         display: flex;
         flex-direction: column;
-        gap: 2px;
         margin: 0;
-        padding: 9px 13px;
+        padding: 5px 9px;
         list-style: none;
-        max-height: min(52vh, 560px);
+        max-height: min(50vh, 480px);
         overflow: auto;
       }
       .dsrl-dir-row {
@@ -1428,7 +1330,7 @@ window.__ModuleLoader__.load({
         align-items: center;
         gap: 7px;
         min-width: 0;
-        padding: 3px 0;
+        padding: 2px 0;
         color: var(--dsw-alias-label-primary);
         font-family: var(--dsh-font-family-code, Consolas, monospace);
         font-size: 11.5px;
@@ -1439,7 +1341,7 @@ window.__ModuleLoader__.load({
       .dsrl-dir-type {
         margin-left: auto;
         flex: none;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsw-alias-label-tertiary);
         font-family: inherit;
         font-size: 10px;
       }
@@ -1447,18 +1349,18 @@ window.__ModuleLoader__.load({
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        padding: 35px 4px 22px;
+        padding: 26px 14px 18px;
       }
       .dsrl-empty-art {
-        margin-bottom: 13px;
-        color: var(--dsw-alias-label-secondary);
-        opacity: .6;
+        width: 92px;
+        height: 66px;
+        margin-bottom: 10px;
+        color: var(--dsw-alias-label-tertiary);
       }
       .dsrl-empty-title {
-        margin: 0 0 5px;
+        margin: 0 0 4px;
         color: var(--dsw-alias-label-primary);
-        font-family: var(--dsh-font-family-text, Georgia, 'Noto Serif SC', serif);
-        font-size: 16px;
+        font-size: 12.5px;
         font-weight: 600;
         line-height: 1.4;
       }
@@ -1466,27 +1368,27 @@ window.__ModuleLoader__.load({
         max-width: 46ch;
         margin: 0;
         color: var(--dsw-alias-label-secondary);
-        font-size: 12px;
-        line-height: 1.7;
+        font-size: 11.5px;
+        line-height: 1.6;
       }
       .dsrl-empty-extra {
-        margin-top: 11px;
-        color: var(--dsw-alias-label-secondary);
+        margin-top: 8px;
+        color: var(--dsw-alias-label-tertiary);
         font-size: 11px;
-        line-height: 1.6;
-        opacity: .82;
+        line-height: 1.55;
       }
       .dsrl-linkbtn {
-        margin-top: 12px;
-        padding: 5px 10px;
+        margin-top: 10px;
+        height: 24px;
+        padding: 0 10px;
         border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 7px;
+        border-radius: 5px;
         background: transparent;
         color: var(--dsw-alias-label-secondary);
         font: inherit;
         font-size: 11.5px;
         cursor: pointer;
-        transition: color .14s ease, background-color .14s ease;
+        transition: color .12s ease, background-color .12s ease;
       }
       .dsrl-linkbtn:hover {
         color: var(--dsw-alias-label-primary);
@@ -1494,23 +1396,57 @@ window.__ModuleLoader__.load({
       }
       .dsrl-linkbtn:focus-visible {
         outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: 1px;
+        outline-offset: -1px;
+      }
+
+      /* Status bar: the view's totals at a glance. */
+      .dsrl-statusbar {
+        position: sticky;
+        bottom: 0;
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+        height: 24px;
+        padding: 0 10px;
+        border-top: 1px solid var(--dsw-alias-border-l1);
+        background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-secondary);
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .dsrl-status-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+      }
+      .dsrl-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--dsrl-cat-color, var(--dsw-alias-label-tertiary));
+      }
+      .dsrl-status-steps {
+        margin-left: auto;
+        overflow: hidden;
+        color: var(--dsw-alias-label-tertiary);
+        text-overflow: ellipsis;
       }
 
       @media (max-width: 420px) {
-        .dsrl-head { padding: 16px 14px 10px; }
-        .dsrl-nav { padding: 8px 14px 10px; }
-        .dsrl-message { padding: 12px 14px 0; }
-        .dsrl-quote-wrap { margin-left: 42px; }
-        .dsrl-eyebrow { display: none; }
+        .dsrl-name { max-width: 54%; }
+        .dsrl-source { margin-left: 14px; }
+        .dsrl-quote-wrap { margin-left: 14px; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .dsrl-card, .dsrl-card::before, .dsrl-chevron, .dsrl-more-chevron,
-        .dsrl-info, .dsrl-filter, .dsrl-collapse, .dsrl-copy, .dsrl-retry,
-        .dsrl-linkbtn, .dsrl-icon, .dsrl-picker-chevron, .dsrl-picker-group-chevron {
+        .dsrl-ref, .dsrl-chevron, .dsrl-more-chevron, .dsrl-iconbtn,
+        .dsrl-filter, .dsrl-copy, .dsrl-retry, .dsrl-linkbtn,
+        .dsrl-picker-chevron, .dsrl-picker-group-chevron {
           transition: none;
         }
-        .dsrl-source { animation: none; }
       }
     `
 
@@ -1700,6 +1636,21 @@ window.__ModuleLoader__.load({
       return h('svg', svgProps(size),
         h('rect', { x: 8.5, y: 8.5, width: 10.5, height: 11, rx: 1.8 }),
         h('path', { d: 'M15.5 8.5V6.6a1.8 1.8 0 0 0-1.8-1.8H6.6a1.8 1.8 0 0 0-1.8 1.8v6.9a1.8 1.8 0 0 0 1.8 1.8h2' })
+      )
+    }
+
+    function CollapseAllIcon({ size = 14 }) {
+      return h('svg', svgProps(size),
+        h('path', { d: 'm6 4.5 6 6 6-6' }),
+        h('path', { d: 'm6 12.5 6 6 6-6' })
+      )
+    }
+
+    function InfoIcon({ size = 14 }) {
+      return h('svg', svgProps(size),
+        h('circle', { cx: 12, cy: 12, r: 8.6 }),
+        h('path', { d: 'M12 11.2v5' }),
+        h('path', { d: 'M12 7.8v.2' })
       )
     }
 
@@ -2239,25 +2190,34 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function PanelHeader({ t, defaultOpen }) {
-      // The explanation earns its place only until the panel holds something;
-      // after that it folds into one button so the records start higher up.
-      const [open, setOpen] = React.useState(defaultOpen === true)
-      return h('header', { className: 'dsrl-head' },
-        h('div', { className: 'dsrl-head-row' },
-          h('span', { className: 'dsrl-eyebrow-icon' }, h(PaperQuoteIcon, { size: 14 })),
+    function PanelTitleBar({ t, total, canCollapse, onCollapseAll }) {
+      const [open, setOpen] = React.useState(false)
+      return h(React.Fragment, null,
+        h('header', { className: 'dsrl-titlebar' },
+          h('span', { className: 'dsrl-titlebar-icon' }, h(PaperQuoteIcon, { size: 14 })),
           h('h1', { className: 'dsrl-title' }, t('title')),
-          h('span', { className: 'dsrl-eyebrow' }, t('eyebrow')),
-          h('button', {
-            type: 'button',
-            className: 'dsrl-info',
-            'aria-expanded': open,
-            'aria-label': t('about'),
-            title: t('about'),
-            onClick: () => setOpen(value => !value),
-          }, 'i')
+          total === null ? null : h('span', { className: 'dsrl-title-total' }, String(total)),
+          h('div', { className: 'dsrl-titlebar-actions' },
+            canCollapse
+              ? h('button', {
+                  type: 'button',
+                  className: 'dsrl-iconbtn',
+                  title: t('collapseAll'),
+                  'aria-label': t('collapseAll'),
+                  onClick: onCollapseAll,
+                }, h(CollapseAllIcon, { size: 14 }))
+              : null,
+            h('button', {
+              type: 'button',
+              className: 'dsrl-iconbtn',
+              'aria-expanded': open,
+              'aria-label': t('about'),
+              title: t('about'),
+              onClick: () => setOpen(value => !value),
+            }, h(InfoIcon, { size: 14 }))
+          )
         ),
-        open ? h('p', { className: 'dsrl-intro' }, t('intro')) : null
+        open ? h('p', { className: 'dsrl-description' }, t('intro')) : null
       )
     }
 
@@ -2451,6 +2411,16 @@ window.__ModuleLoader__.load({
         : ['markdown', 'word', 'text', 'spreadsheet', 'slides', 'pdf'].includes(format)
           ? h(DocIcon, { size: 16 })
           : h(FileIcon, { size: 16 })
+      const categoryIcon = category === 'edit'
+        ? h(EditIcon, { size: 10 })
+        : category === 'command'
+          ? h(CommandIcon, { size: 10 })
+          : h(PaperQuoteIcon, { size: 10 })
+      const categoryLabel = category === 'edit'
+        ? t('editLabel')
+        : category === 'command'
+          ? t('otherLabel')
+          : t('openLabel')
       return h('li', {
         className: 'dsrl-card',
         'data-open': expanded ? 'true' : 'false',
@@ -2464,50 +2434,40 @@ window.__ModuleLoader__.load({
           'aria-controls': sourceId,
           onClick: onToggle,
         },
-          h('span', { className: 'dsrl-icon', 'aria-hidden': true },
-            icon
-          ),
-          h('span', { className: 'dsrl-ref-copy' },
-            h('span', { className: 'dsrl-name-row' },
-              h('span', { className: 'dsrl-name', title: ref.label || ref.name }, ref.name),
-              h('span', { className: 'dsrl-badge dsrl-cat-badge' },
-                category === 'edit'
-                  ? h(EditIcon, { size: 11 })
-                  : category === 'command'
-                    ? h(CommandIcon, { size: 11 })
-                    : h(PaperQuoteIcon, { size: 11 }),
-                category === 'edit'
-                  ? t('editLabel')
-                  : category === 'command'
-                    ? t('otherLabel')
-                    : t('openLabel')
-              ),
-              h('span', { className: 'dsrl-badge', 'data-format': format }, formatLabel(t, format))
-            ),
-            ref.displayPath !== ref.name
-              ? h('span', { className: 'dsrl-path', title: ref.displayPath }, ref.displayPath)
-              : null,
+          h(ChevronDownIcon, { className: 'dsrl-chevron', size: 12 }),
+          h('span', { className: 'dsrl-icon', 'aria-hidden': true }, icon),
+          h('span', { className: 'dsrl-name', title: ref.label || ref.name }, ref.name),
+          ref.displayPath !== ref.name
+            ? h('span', { className: 'dsrl-path', title: ref.displayPath }, ref.displayPath)
+            : null,
+          h('span', { className: 'dsrl-tags' },
             Array.isArray(steps) && steps.length > 0
-              ? h('span', { className: 'dsrl-steps' }, t('appearedInSteps', { steps: steps.join(', ') }))
-              : null
-          ),
-          h(ChevronDownIcon, { className: 'dsrl-chevron', size: 14 })
+              ? h('span', {
+                  className: 'dsrl-badge',
+                  title: t('appearedInSteps', { steps: steps.join(', ') }),
+                }, t('stepsCountTag', { n: steps.length }))
+              : null,
+            h('span', { className: 'dsrl-badge dsrl-cat-badge' }, categoryIcon, categoryLabel),
+            h('span', { className: 'dsrl-badge', 'data-format': format }, formatLabel(t, format))
+          )
         ),
-        ref.replyQuote !== null
-          ? h('div', { className: 'dsrl-quote-wrap' },
-              h('span', { className: 'dsrl-quote-label' }, t('replyContext')),
-              h('blockquote', { className: 'dsrl-quote' }, ref.replyQuote),
-              ref.tools.length > 0
-                ? h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
-                : null
-            )
-          : h('div', { className: 'dsrl-quote-wrap dsrl-tool-origin' },
-              h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
-            ),
+        expanded
+          ? (ref.replyQuote !== null
+              ? h('div', { className: 'dsrl-quote-wrap' },
+                  h('span', { className: 'dsrl-quote-label' }, t('replyContext')),
+                  h('blockquote', { className: 'dsrl-quote' }, ref.replyQuote),
+                  ref.tools.length > 0
+                    ? h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
+                    : null
+                )
+              : h('div', { className: 'dsrl-quote-wrap dsrl-tool-origin' },
+                  h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
+                ))
+          : null,
         expanded ? h('div', { className: 'dsrl-source', id: sourceId, role: 'region', 'aria-label': t('source'), ref: sourceWrapRef },
           h('div', { className: 'dsrl-source-bar' },
             h('div', { className: 'dsrl-source-heading' },
-              h('span', { className: 'dsrl-source-label' }, t('source')),
+              h('span', { className: 'dsrl-source-label', title: ref.displayPath }, ref.displayPath),
               meta ? h('span', { className: 'dsrl-source-dot', 'aria-hidden': true }) : null,
               meta ? h('span', { className: 'dsrl-source-meta' }, meta) : null,
               source.status === 'ok' && !source.page.eof
@@ -2532,16 +2492,13 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function MessageReferences({ message, t, sessionId, readFile, listDirectory, expandedKey, setExpandedKey, workspaceBase, workspaceHostId }) {
+    function MessageReferences({ message, t, sessionId, readFile, listDirectory, expandedKey, setExpandedKey, workspaceBase, workspaceHostId, filter }) {
       const refs = Array.isArray(message.refs) ? message.refs : []
       const citedRefs = refs.filter(isCitedReference)
       const replyRefs = citedRefs.filter(ref => ref.replyQuote !== null)
       const readRefs = citedRefs.filter(ref => ref.replyQuote === null)
       const editRefs = refs.filter(isEditedReference)
       const otherRefs = refs.filter(ref => !isCitedReference(ref) && !isEditedReference(ref))
-      const counts = countsForRefs(refs)
-      const countNodes = refCountNodes(t, counts)
-      const hasCounts = countNodes.length > 0
       const [showReply, setShowReply] = React.useState(true)
       const [showRead, setShowRead] = React.useState(
         message.aggregate === true
@@ -2551,16 +2508,7 @@ window.__ModuleLoader__.load({
       const [showOther, setShowOther] = React.useState(
         message.aggregate === true || (citedRefs.length === 0 && editRefs.length === 0 && otherRefs.length > 0)
       )
-      // One pill per kind this view actually holds; a view with a single kind
-      // needs no filter row at all.
-      const [filter, setFilter] = React.useState('all')
-      const filters = [
-        { id: 'all', label: t('filterAll'), count: refs.length, cat: null },
-        { id: 'citation', label: t('filterCite'), count: citedRefs.length, cat: 'cite' },
-        { id: 'edit', label: t('filterEdit'), count: editRefs.length, cat: 'edit' },
-        { id: 'command', label: t('filterCommand'), count: otherRefs.length, cat: 'command' },
-      ].filter(entry => entry.id === 'all' || entry.count > 0)
-      const showFilters = filters.length > 2
+      // The kind filter lives in the toolbar, so the body only has to honour it.
       const visible = section => filter === 'all'
         || (filter === 'citation' && (section === 'reply' || section === 'read'))
         || (filter === 'edit' && section === 'edit')
@@ -2613,38 +2561,7 @@ window.__ModuleLoader__.load({
         : null
 
       return h(React.Fragment, null,
-        h('div', { className: 'dsrl-message-meta' },
-          h('span', { className: 'dsrl-message-kicker' },
-            message.aggregate === true
-              ? t('turnAllTitle', { turn: message.turn })
-              : t('replyMeta', { turn: message.turn, step: message.step })
-          ),
-          // The filter pills already carry the counts when they are shown.
-          !showFilters && hasCounts ? h('span', { className: 'dsrl-meta-dot', 'aria-hidden': true }) : null,
-          !showFilters && hasCounts ? h('span', { className: 'dsrl-meta-counts' }, countNodes) : null,
-          message.aggregate === true
-            ? h(React.Fragment, null,
-                h('span', { className: 'dsrl-meta-dot', 'aria-hidden': true }),
-                h('span', null, t('stepCount', { n: message.stepCount }))
-              )
-            : null
-        ),
         message.preview ? h('p', { className: 'dsrl-message-preview' }, message.preview) : null,
-        showFilters
-          ? h('div', { className: 'dsrl-filters', role: 'group', 'aria-label': t('filterLabel') },
-              filters.map(entry => h('button', {
-                key: entry.id,
-                type: 'button',
-                className: `dsrl-filter${entry.cat === null ? '' : ` dsrl-cat-${entry.cat}`}`,
-                'aria-pressed': filter === entry.id,
-                onClick: () => setFilter(entry.id),
-              },
-                entry.cat === null ? null : h('span', { className: 'dsrl-filter-dot', 'aria-hidden': true }),
-                h('span', null, entry.label),
-                h('span', { className: 'dsrl-filter-count' }, String(entry.count))
-              ))
-            )
-          : null,
         sectionToggle('reply', replyRefs, showReply, setShowReply, t('replySection'), '', 'cite', h(PaperQuoteIcon, { size: 12 })),
         sectionToggle('read', readRefs, showRead, setShowRead, t('alsoRead', { n: readRefs.length }), 'dsrl-list-read', 'cite', h(PaperQuoteIcon, { size: 12 })),
         sectionToggle('edit', editRefs, showEdits, setShowEdits, t('editRecords', { n: editRefs.length }), 'dsrl-list-edit', 'edit', h(EditIcon, { size: 12 })),
@@ -2670,6 +2587,7 @@ window.__ModuleLoader__.load({
       const [slow, setSlow] = React.useState(false)
       const [pickerOpen, setPickerOpen] = React.useState(false)
       const [expandedPickerTurns, setExpandedPickerTurns] = React.useState(() => new Set())
+      const [filter, setFilter] = React.useState('all')
       const workspaceHost = workingDirectoryHost && typeof workingDirectoryHost === 'object'
         ? workingDirectoryHost
         : null
@@ -2800,6 +2718,23 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // Kind totals for the toolbar segments, the title count and the status bar.
+      const viewRefs = selectedView === null ? [] : selectedView.refs
+      const citedCount = viewRefs.filter(isCitedReference).length
+      const editCount = viewRefs.filter(isEditedReference).length
+      const commandCount = viewRefs.filter(ref => !isCitedReference(ref) && !isEditedReference(ref)).length
+      const segments = [
+        { id: 'all', label: t('filterAll'), count: viewRefs.length, cat: null },
+        { id: 'citation', label: t('filterCite'), count: citedCount, cat: 'cite' },
+        { id: 'edit', label: t('filterEdit'), count: editCount, cat: 'edit' },
+        { id: 'command', label: t('filterCommand'), count: commandCount, cat: 'command' },
+      ].filter(entry => entry.id === 'all' || entry.count > 0)
+
+      // A different selection starts from the whole view again.
+      React.useEffect(() => {
+        setFilter('all')
+      }, [selectedKey])
+
       let content
       if (projection === undefined) {
         content = h('div', { className: 'dsrl-state', role: 'status', 'aria-live': 'polite' },
@@ -2894,12 +2829,8 @@ window.__ModuleLoader__.load({
             return next
           })
         }
-        // `undefined` means the first record opened by default, `null` means
-        // everything is folded.
-        const hasExpandedCard = selectedView.refs.length > 0 && expandedKey !== null
         content = h(React.Fragment, null,
           h('nav', { className: 'dsrl-nav', 'aria-label': t('historyLabel') },
-            h('label', { className: 'dsrl-nav-label', htmlFor: pickerId }, t('historyLabel')),
             h('div', { className: 'dsrl-nav-row' },
               h('div', { className: 'dsrl-picker', ref: pickerRef },
               h('button', {
@@ -2978,15 +2909,23 @@ window.__ModuleLoader__.load({
                   })
                 )
                 : null
-              ),
-              hasExpandedCard
-                ? h('button', {
+              )
+            ),
+            segments.length > 2
+              ? h('div', { className: 'dsrl-filters', role: 'group', 'aria-label': t('filterLabel') },
+                  segments.map(entry => h('button', {
+                    key: entry.id,
                     type: 'button',
-                    className: 'dsrl-collapse',
-                    onClick: () => setExpandedKey(null),
-                  }, t('collapseAll'))
-                : null
-            )
+                    className: `dsrl-filter${entry.cat === null ? '' : ` dsrl-cat-${entry.cat}`}`,
+                    'aria-pressed': filter === entry.id,
+                    onClick: () => setFilter(entry.id),
+                  },
+                    entry.cat === null ? null : h('span', { className: 'dsrl-filter-dot', 'aria-hidden': true }),
+                    h('span', null, entry.label),
+                    h('span', { className: 'dsrl-filter-count' }, String(entry.count))
+                  ))
+                )
+              : null
           ),
           h('section', { className: 'dsrl-message' },
             h(MessageReferences, {
@@ -3000,6 +2939,7 @@ window.__ModuleLoader__.load({
               setExpandedKey,
               workspaceBase,
               workspaceHostId,
+              filter,
             })
           )
         )
@@ -3008,8 +2948,38 @@ window.__ModuleLoader__.load({
       return h('section', { className: 'dsrl-root', 'data-reference-lens': 'true', 'aria-label': t('title') },
         h('style', null, CSS),
         h('div', { className: 'dsrl-inner' },
-          h(PanelHeader, { t, defaultOpen: turnsWithRefs.length === 0 }),
-          content
+          h(PanelTitleBar, {
+            t,
+            total: selectedView === null ? null : viewRefs.length,
+            // `undefined` means the first record opened by default, `null` means
+            // everything is folded.
+            canCollapse: selectedView !== null && viewRefs.length > 0 && expandedKey !== null,
+            onCollapseAll: () => setExpandedKey(null),
+          }),
+          content,
+          selectedView === null
+            ? null
+            : h('footer', { className: 'dsrl-statusbar' },
+                citedCount > 0
+                  ? h('span', { className: 'dsrl-status-item dsrl-cat-cite' },
+                      h('span', { className: 'dsrl-status-dot', 'aria-hidden': true }),
+                      h('span', null, t('citationCount', { n: citedCount })))
+                  : null,
+                editCount > 0
+                  ? h('span', { className: 'dsrl-status-item dsrl-cat-edit' },
+                      h('span', { className: 'dsrl-status-dot', 'aria-hidden': true }),
+                      h('span', null, t('editCount', { n: editCount })))
+                  : null,
+                commandCount > 0
+                  ? h('span', { className: 'dsrl-status-item dsrl-cat-command' },
+                      h('span', { className: 'dsrl-status-dot', 'aria-hidden': true }),
+                      h('span', null, t('otherCount', { n: commandCount })))
+                  : null,
+                h('span', { className: 'dsrl-status-steps' },
+                  selectedView.aggregate === true
+                    ? t('stepCount', { n: selectedView.stepCount })
+                    : t('replyMeta', { turn: selectedView.turn, step: selectedView.step }))
+              )
         )
       )
     }
