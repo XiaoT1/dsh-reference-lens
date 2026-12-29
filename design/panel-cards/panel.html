@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<meta name="dsh-design" content="dshplugin 1280x800">
+<title>引用面板 · 引用</title>
+<link rel="stylesheet" href="dsh-shell.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<!-- 外框（DSH 插件 · 右侧栏面板）：只改 data-slot 里面，别动外框的结构、文字和 dsh-shell.css -->
+</head>
+<body>
+<div class="dsh-app" data-frame="dsh/panel">
+  <aside class="dsh-side">
+    <div class="dsh-brand"><div class="dsh-logo">deepseek<span class="dsh-logo-tag">HARNESS</span></div><div class="dsh-iconbtn"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></div></div>
+    <div class="dsh-new"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>新会话</div>
+    <nav class="dsh-nav">
+      <div class="dsh-row"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3 3-3 3-3-3zM18.5 9l3 3-3 3-3-3zM5.5 9l3 3-3 3-3-3zM12 15.5l3 3-3 3-3-3z"/></svg>插件</div>
+      <div class="dsh-row"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>自动化任务</div>
+      <div class="dsh-row"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="3"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>更多</div>
+    </nav>
+    <div class="dsh-sec">工作区<div class="dsh-sec-acts"><div class="dsh-iconbtn"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><div class="dsh-iconbtn"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></div><div class="dsh-iconbtn"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></div></div></div>
+    <div class="dsh-row"><span class="dsh-folder"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>我的项目</div>
+    <div class="dsh-sess on">整理会议记录<span class="dsh-time">2 小时</span></div>
+    <div class="dsh-sess">新会话</div>
+    <div class="dsh-acct"><div class="dsh-avatar">我</div>我的账号</div>
+  </aside>
+  <main class="dsh-main">
+    <header class="dsh-head">
+      <div class="dsh-crumbs">整理会议记录<span class="dsh-mode">标准模式<svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="dsh-utils"><div class="dsh-iconbtn on"><span data-slot="button-icon"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4"/><path d="M10 13c0-1.6.7-2.5 2.1-3l.5 1.1c-.8.3-1.2.8-1.2 1.4h.9v2.4H10V13zm3 0c0-1.6.7-2.5 2.1-3l.5 1.1c-.8.3-1.2.8-1.2 1.4h.9v2.4h-2.3V13z"/></svg></span></div><div class="dsh-split"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div><div class="dsh-iconbtn"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div></div>
+      <div class="dsh-iconbtn dsh-corner"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></div>
+      <div class="dsh-tabs" role="tablist"><div class="dsh-tab on">对话</div><div class="dsh-tab">轨迹</div></div>
+    </header>
+    <div class="dsh-chat">
+      <div class="dsh-msg-me">帮我把这周的会议记录整理成一页</div>
+      <div class="dsh-msg-ai"><p>好的，我先读一下会议记录，再按议题归类。</p><p>整理好了，放在「会议纪要.md」。</p></div>
+    </div>
+    <div class="dsh-composer">
+      <div class="dsh-ph">描述你想要构建的内容，/ 调用指令，@ 文件或对话</div>
+      <div class="dsh-cbar"><div class="dsh-cl"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="dsh-mode"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>工作区内修改<svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="dsh-cr">DeepSeek V4.1 Flash<div class="dsh-send"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></div></div></div>
+    </div>
+  </main>
+  <aside class="dsh-right">
+<div class="dsh-rtabs"><div class="dsh-rtab"><svg class="dsh-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>开始</div><div class="dsh-rtab on"><span data-slot="panel-title">引用</span></div></div>
+    <div data-slot="main">
+<style>
+  /* 所有选择器都以 [data-slot="main"] 开头，只改插件槽位内部 */
+  [data-slot="main"] {
+    background: var(--rl-bg);
+    color: var(--rl-text);
+    font: 400 var(--rl-fs-13)/1.5 var(--rl-font);
+  }
+  /* 设计系统「青石 Slate」：本面板只做变量别名，颜色 / 字体 / 圆角 / 阴影都取 Slate 的 tokens */
+  [data-slot="main"] {
+    --rl-bg: var(--color-bg);
+    --rl-surface: var(--color-surface-2);
+    --rl-surface-strong: var(--color-surface-2);
+    --rl-line: var(--color-line);
+    --rl-line-strong: var(--color-line-strong);
+    --rl-text: var(--color-text);
+    --rl-text-soft: var(--color-text);
+    --rl-muted: var(--color-muted);
+    --rl-faint: var(--color-muted);
+    --rl-hover: var(--color-surface-2);
+    --rl-accent: var(--color-primary);
+    --rl-focus: var(--color-primary);
+    --rl-cite: var(--color-primary);
+    --rl-cite-soft: var(--color-primary-soft);
+    --rl-cite-line: color-mix(in oklab, var(--color-primary) 34%, var(--color-surface));
+    --rl-edit: var(--color-warning);
+    --rl-edit-soft: var(--color-warning-soft);
+    --rl-edit-line: color-mix(in oklab, var(--color-warning-fill) 45%, var(--color-surface));
+    --rl-command: var(--color-success);
+    --rl-command-soft: var(--color-success-soft);
+    --rl-command-line: color-mix(in oklab, var(--color-success) 34%, var(--color-surface));
+    --rl-font: var(--font-sans);
+    --rl-mono: var(--font-mono);
+    --rl-fs-12: var(--text-xs);
+    --rl-fs-13: var(--text-sm);
+    --rl-fs-14: var(--text-md);
+    --rl-fs-16: var(--text-lg);
+    --rl-fs-20: var(--text-xl);
+    --rl-radius-sm: var(--radius-sm);
+    --rl-radius-md: var(--radius-md);
+    --rl-radius-lg: var(--radius-lg);
+    --rl-radius-xl: var(--radius-xl);
+    --rl-radius-pill: var(--radius-sm);
+    --rl-shadow-sm: var(--shadow-sm);
+    --rl-shadow-md: var(--shadow-md);
+    --rl-shadow-lg: var(--shadow-lg);
+    --rl-dur-fast: var(--dur);
+    --rl-dur: var(--dur);
+    --rl-ease: var(--ease);
+  }
+  [data-slot="main"] .rl-inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  /* ── 标题栏 ── */
+  [data-slot="main"] .rl-titlebar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 10px 0 14px;
+    border-bottom: 1px solid var(--rl-line);
+    background: var(--color-surface);
+  }
+  [data-slot="main"] .rl-title-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rl-cite);
+  }
+  [data-slot="main"] .rl-title {
+    margin: 0;
+    font-size: var(--rl-fs-14);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  [data-slot="main"] .rl-total {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--rl-radius-pill);
+    background: var(--rl-surface);
+    color: var(--rl-muted);
+    font-size: var(--rl-fs-12);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="main"] .rl-title-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+  [data-slot="main"] .rl-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rl-radius-md);
+    background: transparent;
+    color: var(--rl-muted);
+    cursor: pointer;
+    transition: background-color var(--rl-dur-fast) var(--rl-ease), color var(--rl-dur-fast) var(--rl-ease);
+  }
+  [data-slot="main"] .rl-iconbtn:hover { background: var(--rl-surface); color: var(--rl-text); }
+  [data-slot="main"] .rl-iconbtn:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: -2px; }
+
+  /* ── 工具栏：步骤选择 + 类型筛选 ── */
+  [data-slot="main"] .rl-toolbar {
+    position: sticky;
+    top: 46px;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px 12px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--rl-line);
+  }
+  [data-slot="main"] .rl-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    /* 边框、底色、圆角、阴影来自 Slate 的 .btn.btn-secondary */
+    color: var(--rl-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--rl-dur-fast) var(--rl-ease), background-color var(--rl-dur-fast) var(--rl-ease);
+  }
+  [data-slot="main"] .rl-step:hover { background: var(--color-surface-2); }
+  [data-slot="main"] .rl-step:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: 1px; }
+  [data-slot="main"] .rl-step-main {
+    flex: none;
+    font-size: var(--rl-fs-13);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  [data-slot="main"] .rl-step-sub {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--rl-muted);
+    font-size: var(--rl-fs-12);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="main"] .rl-step-chevron { flex: none; color: var(--rl-muted); }
+  [data-slot="main"] .rl-segmented {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--rl-radius-md);
+    background: var(--rl-surface);
+  }
+  [data-slot="main"] .rl-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--rl-radius-sm);
+    background: transparent;
+    color: var(--rl-muted);
+    font: inherit;
+    font-size: var(--rl-fs-12);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--rl-dur-fast) var(--rl-ease), color var(--rl-dur-fast) var(--rl-ease);
+  }
+  [data-slot="main"] .rl-seg:hover { color: var(--rl-text); }
+  [data-slot="main"] .rl-seg:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: -2px; }
+  [data-slot="main"] .rl-seg-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rl-seg-color, var(--rl-faint));
+  }
+  [data-slot="main"] .rl-seg[data-kind="cite"] { --rl-seg-color: var(--rl-cite); }
+  [data-slot="main"] .rl-seg[data-kind="edit"] { --rl-seg-color: var(--rl-edit); }
+  [data-slot="main"] .rl-seg[data-kind="command"] { --rl-seg-color: var(--rl-command); }
+  [data-slot="main"] .rl-seg-count {
+    color: var(--rl-faint);
+    font-size: var(--rl-fs-12);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="main"] .rl-seg[aria-selected="true"] .rl-seg-count { color: var(--rl-muted); }
+
+  /* ── 内容 ── */
+  [data-slot="main"] .rl-body {
+    flex: 1;
+    padding: 4px 14px 18px;
+  }
+  [data-slot="main"] .rl-context {
+    margin: 8px 2px 2px;
+    color: var(--rl-muted);
+    font-size: var(--rl-fs-12);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  [data-slot="main"] .rl-group { margin-top: 12px; }
+  [data-slot="main"] .rl-group-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--rl-muted);
+    font: inherit;
+    font-size: var(--rl-fs-12);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: left;
+    cursor: pointer;
+  }
+  [data-slot="main"] .rl-group-head:hover { color: var(--rl-text); }
+  [data-slot="main"] .rl-group-head:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: 1px; border-radius: var(--rl-radius-sm); }
+  [data-slot="main"] .rl-group-count {
+    color: var(--rl-faint);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="main"] .rl-group-chevron { margin-left: auto; color: var(--rl-faint); }
+  [data-slot="main"] .rl-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  /* ── 卡片 ── */
+  [data-slot="main"] .rl-card {
+    position: relative;
+    border: 1px solid var(--rl-line);
+    border-radius: var(--rl-radius-lg);
+    background: var(--color-surface);
+    transition: border-color var(--rl-dur-fast) var(--rl-ease), box-shadow var(--rl-dur) var(--rl-ease);
+  }
+  [data-slot="main"] .rl-card:hover { border-color: var(--rl-line-strong); }
+  [data-slot="main"] .rl-card[data-open="true"] {
+    border-color: var(--rl-line-strong);
+    box-shadow: var(--rl-shadow-md);
+  }
+  [data-slot="main"] .rl-card[data-kind="cite"] { --rl-kind: var(--rl-cite); --rl-kind-soft: var(--rl-cite-soft); --rl-kind-line: var(--rl-cite-line); }
+  [data-slot="main"] .rl-card[data-kind="edit"] { --rl-kind: var(--rl-edit); --rl-kind-soft: var(--rl-edit-soft); --rl-kind-line: var(--rl-edit-line); }
+  [data-slot="main"] .rl-card[data-kind="command"] { --rl-kind: var(--rl-command); --rl-kind-soft: var(--rl-command-soft); --rl-kind-line: var(--rl-command-line); }
+  [data-slot="main"] .rl-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 12px 0;
+    border: 0;
+    border-radius: var(--rl-radius-lg) var(--rl-radius-lg) 0 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  [data-slot="main"] .rl-card-head:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: -2px; }
+  [data-slot="main"] .rl-chevron {
+    flex: none;
+    color: var(--rl-faint);
+    transform: rotate(-90deg);
+    transition: transform var(--rl-dur-fast) var(--rl-ease);
+  }
+  [data-slot="main"] .rl-card[data-open="true"] .rl-chevron { transform: rotate(0deg); }
+  [data-slot="main"] .rl-filechip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--rl-radius-md);
+    background: var(--rl-kind-soft);
+    color: var(--rl-kind);
+  }
+  [data-slot="main"] .rl-name {
+    flex: none;
+    max-width: 56%;
+    overflow: hidden;
+    font-size: var(--rl-fs-14);
+    font-weight: 600;
+    line-height: 28px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="main"] .rl-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    margin-left: auto;
+  }
+  /* .tag / .tag-primary / .tag-warning 来自 Slate 的 components.css，这里只补布局 */
+  [data-slot="main"] .rl-tag { flex: none; }
+  [data-slot="main"] .rl-path {
+    margin: 5px 12px 0 58px;
+    overflow: hidden;
+    color: var(--rl-muted);
+    font-family: var(--rl-mono);
+    font-size: var(--rl-fs-12);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="main"] .rl-quote {
+    margin: 9px 12px 0 58px;
+    padding-left: 10px;
+    border-left: 2px solid var(--rl-kind-line);
+    color: var(--rl-text-soft);
+    font-size: var(--rl-fs-13);
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  [data-slot="main"] .rl-card[data-open="true"] .rl-quote {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  [data-slot="main"] .rl-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 9px 12px 12px 58px;
+    color: var(--rl-faint);
+    font-size: var(--rl-fs-12);
+    line-height: 1.5;
+  }
+  [data-slot="main"] .rl-meta-mono {
+    font-family: var(--rl-mono);
+    color: var(--rl-muted);
+  }
+  [data-slot="main"] .rl-card[data-open="true"] .rl-meta { margin-bottom: 10px; }
+
+  /* ── 展开的原文 ── */
+  [data-slot="main"] .rl-source {
+    margin: 0 10px 10px;
+    overflow: hidden;
+    border-radius: var(--rl-radius-md);
+    background: var(--rl-surface);
+  }
+  [data-slot="main"] .rl-source-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    border-bottom: 1px solid var(--rl-line);
+  }
+  [data-slot="main"] .rl-source-title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--rl-muted);
+    font-size: var(--rl-fs-12);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="main"] .rl-source-title em {
+    margin-left: 6px;
+    color: var(--rl-faint);
+    font-style: normal;
+  }
+  [data-slot="main"] .rl-source-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    margin-left: auto;
+  }
+  [data-slot="main"] .rl-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--rl-radius-sm);
+    background: transparent;
+    color: var(--rl-muted);
+    font: inherit;
+    font-size: var(--rl-fs-12);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--rl-dur-fast) var(--rl-ease), color var(--rl-dur-fast) var(--rl-ease), border-color var(--rl-dur-fast) var(--rl-ease);
+  }
+  [data-slot="main"] .rl-mini:hover {
+    border-color: var(--rl-line);
+    background: var(--color-surface);
+    color: var(--rl-text);
+  }
+  [data-slot="main"] .rl-mini:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: -1px; }
+  [data-slot="main"] .rl-code {
+    margin: 0;
+    padding: 6px 0;
+    overflow: visible;
+    font-family: var(--rl-mono);
+    font-size: var(--rl-fs-12);
+    line-height: 1.7;
+    color: var(--rl-text);
+    white-space: pre;
+  }
+  [data-slot="main"] .rl-line {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    padding-right: 10px;
+  }
+  [data-slot="main"] .rl-line[data-cited="true"] {
+    background: color-mix(in srgb, var(--rl-cite) 10%, transparent);
+    box-shadow: inset 2px 0 0 var(--rl-cite);
+  }
+  [data-slot="main"] .rl-lineno {
+    padding-right: 11px;
+    color: var(--rl-faint);
+    text-align: right;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="main"] .rl-line[data-cited="true"] .rl-lineno { color: var(--rl-cite); font-weight: 600; }
+  [data-slot="main"] .rl-linetext {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  [data-slot="main"] .rl-note {
+    margin: 0;
+    padding: 6px 12px 7px;
+    border-top: 1px solid var(--rl-line);
+    color: var(--rl-faint);
+    font-size: var(--rl-fs-12);
+    line-height: 1.5;
+  }
+
+  /* ── 底部状态栏 ── */
+  [data-slot="main"] .rl-status {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 32px;
+    padding: 0 14px;
+    border-top: 1px solid var(--rl-line);
+    background: var(--color-surface);
+    color: var(--rl-muted);
+    font-size: var(--rl-fs-12);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-slot="main"] .rl-status-item { display: inline-flex; align-items: center; gap: 5px; }
+  [data-slot="main"] .rl-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--rl-status-color, var(--rl-faint));
+  }
+  [data-slot="main"] .rl-status-item[data-kind="cite"] { --rl-status-color: var(--rl-cite); }
+  [data-slot="main"] .rl-status-item[data-kind="edit"] { --rl-status-color: var(--rl-edit); }
+  [data-slot="main"] .rl-status-item[data-kind="command"] { --rl-status-color: var(--rl-command); }
+  [data-slot="main"] .rl-status-steps {
+    margin-left: auto;
+    color: var(--rl-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-slot="main"] .dsh-i,
+  [data-slot="main"] svg { display: block; flex: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="main"] .rl-card,
+    [data-slot="main"] .rl-chevron,
+    [data-slot="main"] .rl-iconbtn,
+    [data-slot="main"] .rl-step,
+    [data-slot="main"] .rl-seg,
+    [data-slot="main"] .rl-mini { transition: none; }
+  }
+</style>
+
+<div class="rl-inner">
+  <header class="rl-titlebar">
+    <span class="rl-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4"/><path d="M10 13c0-1.6.7-2.5 2.1-3l.5 1.1c-.8.3-1.2.8-1.2 1.4h.9v2.4H10V13zm3 0c0-1.6.7-2.5 2.1-3l.5 1.1c-.8.3-1.2.8-1.2 1.4h.9v2.4h-2.3V13z"/></svg></span>
+    <h1 class="rl-title">引用</h1>
+    <span class="rl-total">11</span>
+    <div class="rl-title-actions">
+      <button class="btn btn-ghost btn-icon btn-sm rl-iconbtn" type="button" aria-label="收起全部" title="收起全部"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 5 6 6 6-6"/><path d="m6 13 6 6 6-6"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm rl-iconbtn" type="button" aria-label="面板说明" title="面板说明"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5M12 7.8v.2"/></svg></button>
+    </div>
+  </header>
+
+  <div class="rl-toolbar">
+    <button class="btn btn-secondary rl-step" type="button" aria-expanded="false">
+      <span class="rl-step-main">第 27 轮 · 全部步骤</span>
+      <span class="rl-step-sub">48 个步骤有记录</span>
+      <svg class="rl-step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="segmented rl-segmented" role="group" aria-label="按类型筛选">
+      <button class="tab rl-seg" type="button" aria-selected="true" style="--rl-seg-color: var(--rl-faint)">全部 <span class="rl-seg-count">35</span></button>
+      <button class="tab rl-seg" type="button" aria-selected="false" data-kind="cite"><i class="rl-seg-dot"></i>引用 <span class="rl-seg-count">11</span></button>
+      <button class="tab rl-seg" type="button" aria-selected="false" data-kind="edit"><i class="rl-seg-dot"></i>编辑 <span class="rl-seg-count">4</span></button>
+      <button class="tab rl-seg" type="button" aria-selected="false" data-kind="command"><i class="rl-seg-dot"></i>命令 <span class="rl-seg-count">23</span></button>
+    </div>
+  </div>
+
+  <div class="rl-body">
+    <p class="rl-context">已适配并发布 v0.0.2：DSH 升到 0.4.0-rc.1 后，插件的引擎版本被拒绝，同时 Workspace Files 改为传 WorkspaceLocation；已补上相对路径解析与远程主机参数。</p>
+
+    <section class="rl-group">
+      <button class="rl-group-head" type="button" aria-expanded="true">
+        回复中引用 <span class="rl-group-count">3</span>
+        <svg class="rl-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="rl-cards">
+
+        <article class="card card-flush rl-card" data-kind="cite" data-open="true">
+          <button class="rl-card-head" type="button" aria-expanded="true">
+            <svg class="rl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="rl-filechip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-4 5 4 5M15.5 7l4 5-4 5M13.5 4.5l-3 15"/></svg></span>
+            <span class="rl-name">extract.js</span>
+            <span class="rl-tags"><span class="tag tag-primary rl-tag">引用</span><span class="tag rl-tag">代码</span></span>
+          </button>
+          <div class="rl-path">plugins/dsh-reference-lens/extract.js</div>
+          <p class="rl-quote">引用面板在 0.4 下已实际验证：绝对路径文件（升级指南）和相对路径文件（plugins/…/extract.js）都能展开并显示带行号的原文。</p>
+          <div class="rl-meta"><span class="rl-meta-mono">pwsh · grep · read · apply_patch</span><span>出现于 24 个步骤</span></div>
+          <div class="rl-source">
+            <div class="rl-source-bar">
+              <span class="rl-source-title">第 376–378 行<em>仅显示节选</em></span>
+              <div class="rl-source-actions">
+                <button class="btn btn-ghost btn-sm rl-mini" type="button">定位引用行</button>
+                <button class="btn btn-ghost btn-sm rl-mini" type="button"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="10.5" height="11" rx="1.8"/><path d="M15.5 8.5V6.6a1.8 1.8 0 0 0-1.8-1.8H6.6a1.8 1.8 0 0 0-1.8 1.8v6.9a1.8 1.8 0 0 0 1.8 1.8h2"/></svg>复制路径</button>
+              </div>
+            </div>
+            <pre class="rl-code"><span class="rl-line"><span class="rl-lineno">371</span><span class="rl-linetext">// Fenced examples are not citations. Mask them first.</span></span><span class="rl-line"><span class="rl-lineno">372</span><span class="rl-linetext">const fence = /^```[\s\S]*?^```/gm</span></span><span class="rl-line"><span class="rl-lineno">373</span><span class="rl-linetext">for (const match of text.matchAll(fence)) ignored.push([match.index, match.index + match[0].length])</span></span><span class="rl-line"><span class="rl-lineno">374</span><span class="rl-linetext"> </span></span><span class="rl-line"><span class="rl-lineno">375</span><span class="rl-linetext">// Inline code commonly carries a literal path.</span></span><span class="rl-line" data-cited="true"><span class="rl-lineno">376</span><span class="rl-linetext">const inline = /`([^`\n]+)`/g</span></span><span class="rl-line" data-cited="true"><span class="rl-lineno">377</span><span class="rl-linetext">for (const match of text.matchAll(inline)) {</span></span><span class="rl-line" data-cited="true"><span class="rl-lineno">378</span><span class="rl-linetext">  const start = match.index</span></span><span class="rl-line"><span class="rl-lineno">379</span><span class="rl-linetext">  const end = start + match[0].length</span></span><span class="rl-line"><span class="rl-lineno">380</span><span class="rl-linetext">  if (overlaps(ignored, start, end)) continue</span></span><span class="rl-line"><span class="rl-lineno">381</span><span class="rl-linetext">  ignored.push([start, end])</span></span><span class="rl-line"><span class="rl-lineno">382</span><span class="rl-linetext">  pushText(match[1], start, end)</span></span><span class="rl-line"><span class="rl-lineno">383</span><span class="rl-linetext">}</span></span></pre>
+            <p class="rl-note">显示的是文件当前内容，可能和回复当时不同。</p>
+          </div>
+        </article>
+
+        <article class="card card-flush rl-card" data-kind="cite" data-open="false">
+          <button class="rl-card-head" type="button" aria-expanded="false">
+            <svg class="rl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="rl-filechip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.2c2.2-.8 4.6-.5 7 .9 2.4-1.4 4.8-1.7 7-.9v12.7c-2.2-.8-4.6-.5-7 .9-2.4-1.4-4.8-1.7-7-.9V5.2Z"/><path d="M12 6.1v12.7"/></svg></span>
+            <span class="rl-name">README.md</span>
+            <span class="rl-tags"><span class="tag tag-primary rl-tag">引用</span><span class="tag rl-tag">Markdown</span></span>
+          </button>
+          <div class="rl-path">plugins/dsh-reference-lens/README.md</div>
+          <p class="rl-quote">需要 DeepSeek Harness 0.4.0-rc.1 或更新版本；0.3 请使用 0.0.1。</p>
+          <div class="rl-meta"><span class="rl-meta-mono">read · apply_patch</span><span>出现于 5 个步骤</span></div>
+        </article>
+
+        <article class="card card-flush rl-card" data-kind="cite" data-open="false">
+          <button class="rl-card-head" type="button" aria-expanded="false">
+            <svg class="rl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="rl-filechip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-4 5 4 5M15.5 7l4 5-4 5M13.5 4.5l-3 15"/></svg></span>
+            <span class="rl-name">client.js</span>
+            <span class="rl-tags"><span class="tag tag-primary rl-tag">引用</span><span class="tag rl-tag">代码</span></span>
+          </button>
+          <div class="rl-path">plugins/dsh-reference-lens/client.js</div>
+          <p class="rl-quote">面板改为卡片式：每张卡正面是文件名、路径与一行原文摘录，展开后卡内直接显示带行号的原文，引用行整行点亮。</p>
+          <div class="rl-meta"><span class="rl-meta-mono">read · apply_patch</span><span>出现于 28 个步骤</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="rl-group">
+      <button class="rl-group-head" type="button" aria-expanded="true">
+        工具查阅了 8 条引用 <span class="rl-group-count">8</span>
+        <svg class="rl-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="rl-cards">
+        <article class="card card-flush rl-card" data-kind="cite" data-open="false">
+          <button class="rl-card-head" type="button" aria-expanded="false">
+            <svg class="rl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="rl-filechip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h7l4.5 4.5v12.5h-11.5V3.5Z"/><path d="M13.5 3.5V8H18"/><path d="M9.3 12.2h5.4M9.3 15.5h3.8"/></svg></span>
+            <span class="rl-name">upgrading.md</span>
+            <span class="rl-tags"><span class="tag tag-primary rl-tag">引用</span><span class="tag rl-tag">Markdown</span></span>
+          </button>
+          <div class="rl-path">…\dsh-agent-preset\skills\dsh-doc\references\upgrading.md</div>
+          <p class="rl-quote">Workspace Files 在全部六个 RPC 中改用 WorkspaceLocation（{ path, hostId? }），将 WorkspaceFileScope.workspaceRoot 替换为 roots 绑定，并要求传入绝对路径。</p>
+          <div class="rl-meta"><span class="rl-meta-mono">read</span><span>出现于 7 个步骤</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="rl-group">
+      <button class="rl-group-head" type="button" aria-expanded="true">
+        编辑了 4 个文件 <span class="rl-group-count">4</span>
+        <svg class="rl-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="rl-cards">
+        <article class="card card-flush rl-card" data-kind="edit" data-open="false">
+          <button class="rl-card-head" type="button" aria-expanded="false">
+            <svg class="rl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="rl-filechip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.1L16.2 4.7a1.8 1.8 0 0 1 2.5 0l.6.6a1.8 1.8 0 0 1 0 2.5L8.6 18.5l-4.1 1Z"/><path d="m15 5.9 3.1 3.1"/></svg></span>
+            <span class="rl-name">package.json</span>
+            <span class="rl-tags"><span class="tag tag-warning rl-tag">编辑</span><span class="tag rl-tag">数据</span></span>
+          </button>
+          <div class="rl-path">plugins/dsh-reference-lens/package.json</div>
+          <p class="rl-quote">version 升到 0.0.2，engines.dsh 由 ^0.3.0-rc.5 改为 ^0.4.0-rc.1。</p>
+          <div class="rl-meta"><span class="rl-meta-mono">apply_patch</span><span>出现于 2 个步骤</span></div>
+        </article>
+        <article class="card card-flush rl-card" data-kind="edit" data-open="false">
+          <button class="rl-card-head" type="button" aria-expanded="false">
+            <svg class="rl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="rl-filechip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-4 5 4 5M15.5 7l4 5-4 5M13.5 4.5l-3 15"/></svg></span>
+            <span class="rl-name">client.js</span>
+            <span class="rl-tags"><span class="tag tag-warning rl-tag">编辑</span><span class="tag rl-tag">代码</span></span>
+          </button>
+          <div class="rl-path">plugins/dsh-reference-lens/client.js</div>
+          <p class="rl-quote">重写面板样式：卡片边距、圆角、阴影与配色都改用 tokens.css 里的变量。</p>
+          <div class="rl-meta"><span class="rl-meta-mono">apply_patch</span><span>出现于 2 个步骤</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="rl-group">
+      <button class="rl-group-head" type="button" aria-expanded="false">
+        命令行涉及 23 条（不计入引用或编辑） <span class="rl-group-count">23</span>
+        <svg class="rl-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </section>
+  </div>
+
+  <footer class="rl-status">
+    <span class="rl-status-item" data-kind="cite"><i class="rl-status-dot"></i>引用 11</span>
+    <span class="rl-status-item" data-kind="edit"><i class="rl-status-dot"></i>编辑 4</span>
+    <span class="rl-status-item" data-kind="command"><i class="rl-status-dot"></i>命令 23</span>
+    <span class="rl-status-steps">48 个步骤有记录</span>
+  </footer>
+</div>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

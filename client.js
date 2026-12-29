@@ -530,15 +530,71 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-      /* IDE-style side view: dense rows, flat surfaces, one accent per kind. */
+      /* 青石 Slate 的变量：面板内所有颜色 / 字体 / 圆角 / 阴影都从这里取 */
       .dsrl-root {
+        --dsrl-bg: #f3f5f8;
+        --dsrl-surface: #ffffff;
+        --dsrl-surface-2: #eceff3;
+        --dsrl-text: #17202b;
+        --dsrl-muted: #536073;
+        --dsrl-line: #dce1e8;
+        --dsrl-line-strong: #a9b3c0;
+        --dsrl-primary: #2d5e91;
+        --dsrl-primary-hover: #244d78;
+        --dsrl-primary-soft: #e5edf6;
+        --dsrl-success: #1c7a4d;
+        --dsrl-success-soft: #e2f2e9;
+        --dsrl-warning: #8f6000;
+        --dsrl-warning-soft: #fbf0d6;
+        --dsrl-warning-fill: #d09a1e;
+        --dsrl-danger: #bf3b30;
+        --dsrl-danger-soft: #fbe8e5;
+        --dsrl-radius-sm: 4px;
+        --dsrl-radius-md: 6px;
+        --dsrl-radius-lg: 8px;
+        --dsrl-radius-xl: 12px;
+        --dsrl-radius-full: 999px;
+        --dsrl-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+        --dsrl-shadow-md: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px -2px rgb(16 24 40 / 0.1);
+        --dsrl-shadow-lg: 0 2px 6px rgb(16 24 40 / 0.06), 0 18px 40px -8px rgb(16 24 40 / 0.24);
+        --dsrl-ring: 0 0 0 3px rgb(45 94 145 / 0.32);
+        --dsrl-font: system-ui, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        --dsrl-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+        --dsrl-fs-12: 12px;
+        --dsrl-fs-13: 13px;
+        --dsrl-fs-14: 14px;
+        --dsrl-fs-16: 16px;
+        --dsrl-dur: 160ms;
+        --dsrl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
         height: 100%;
         overflow: auto;
-        background: var(--dsw-alias-bg-base);
-        color: var(--dsw-alias-label-primary);
-        font-size: 12.5px;
-        line-height: 1.5;
+        background: var(--dsrl-bg);
+        color: var(--dsrl-text);
+        font: 400 13px/1.55 var(--dsrl-font);
         -webkit-font-smoothing: antialiased;
+      }
+      [data-ds-dark-theme] .dsrl-root {
+        --dsrl-bg: #0f141b;
+        --dsrl-surface: #161d26;
+        --dsrl-surface-2: #1d2631;
+        --dsrl-text: #e6ebf1;
+        --dsrl-muted: #97a3b3;
+        --dsrl-line: #2a3542;
+        --dsrl-line-strong: #45525f;
+        --dsrl-primary: #7aaee3;
+        --dsrl-primary-hover: #97c1eb;
+        --dsrl-primary-soft: #1c3048;
+        --dsrl-success: #5cc795;
+        --dsrl-success-soft: #15301f;
+        --dsrl-warning: #e3b451;
+        --dsrl-warning-soft: #33280f;
+        --dsrl-warning-fill: #d7a73e;
+        --dsrl-danger: #f2837a;
+        --dsrl-danger-soft: #3a1b19;
+        --dsrl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+        --dsrl-shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
+        --dsrl-shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 40px -8px rgb(0 0 0 / 0.6);
+        --dsrl-ring: 0 0 0 3px rgb(122 174 227 / 0.4);
       }
       .dsrl-inner {
         display: flex;
@@ -548,45 +604,48 @@ window.__ModuleLoader__.load({
         min-height: 100%;
       }
 
-      /* View title bar, like a sidebar view header. */
+      /* ── 标题栏 ── */
       .dsrl-titlebar {
         position: sticky;
         top: 0;
         z-index: 14;
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         box-sizing: border-box;
-        height: 33px;
-        padding: 0 6px 0 11px;
-        background: var(--dsw-alias-bg-base);
-        border-bottom: 1px solid var(--dsw-alias-border-l1);
+        height: 46px;
+        padding: 0 10px 0 14px;
+        border-bottom: 1px solid var(--dsrl-line);
+        background: var(--dsrl-surface);
       }
       .dsrl-titlebar-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex: none;
-        color: var(--dsw-alias-brand-primary);
+        color: var(--dsrl-primary);
       }
       .dsrl-title {
         margin: 0;
-        font-size: 11.5px;
-        font-weight: 650;
-        letter-spacing: .07em;
-        line-height: 1;
-        text-transform: uppercase;
-        color: var(--dsw-alias-label-primary);
+        font-size: var(--dsrl-fs-14);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+        color: var(--dsrl-text);
       }
       .dsrl-title-total {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex: none;
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent);
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 7px;
+        border-radius: var(--dsrl-radius-sm);
+        background: var(--dsrl-surface-2);
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         font-variant-numeric: tabular-nums;
-        line-height: 1.5;
       }
       .dsrl-titlebar-actions {
         display: flex;
@@ -601,50 +660,50 @@ window.__ModuleLoader__.load({
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 22px;
-        height: 22px;
+        width: 28px;
+        height: 28px;
         padding: 0;
         border: 0;
-        border-radius: 5px;
+        border-radius: var(--dsrl-radius-md);
         background: transparent;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsrl-muted);
         cursor: pointer;
-        transition: background-color .12s ease, color .12s ease;
+        transition: background-color var(--dsrl-dur) var(--dsrl-ease), color var(--dsrl-dur) var(--dsrl-ease);
       }
       .dsrl-iconbtn:hover {
-        background: var(--dsw-alias-interactive-bg-hover);
-        color: var(--dsw-alias-label-primary);
+        background: var(--dsrl-surface-2);
+        color: var(--dsrl-text);
       }
       .dsrl-iconbtn[aria-expanded='true'] {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
-        color: var(--dsw-alias-brand-primary);
+        background: var(--dsrl-primary-soft);
+        color: var(--dsrl-primary);
       }
       .dsrl-iconbtn:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline: 2px solid var(--dsrl-primary);
         outline-offset: -2px;
       }
       .dsrl-description {
         margin: 0;
         padding: 9px 12px 10px;
-        border-bottom: 1px solid var(--dsw-alias-border-l1);
-        background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
-        color: var(--dsw-alias-label-secondary);
-        font-size: 11.5px;
+        border-bottom: 1px solid var(--dsrl-line);
+        background: var(--dsrl-surface);
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         line-height: 1.65;
       }
 
-      /* Toolbar: step selector plus the kind filter, both always reachable. */
+      /* ── 工具栏：步骤选择 + 类型筛选 ── */
       .dsrl-nav {
         position: sticky;
-        top: 33px;
+        top: 46px;
         z-index: 13;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
         box-sizing: border-box;
-        padding: 8px 10px 9px;
-        background: var(--dsw-alias-bg-base);
-        border-bottom: 1px solid var(--dsw-alias-border-l1);
+        padding: 10px 14px 12px;
+        background: var(--dsrl-surface);
+        border-bottom: 1px solid var(--dsrl-line);
       }
       .dsrl-nav-row { display: flex; align-items: stretch; gap: 6px; }
       .dsrl-picker { position: relative; flex: 1; min-width: 0; }
@@ -656,31 +715,31 @@ window.__ModuleLoader__.load({
         gap: 8px;
         box-sizing: border-box;
         width: 100%;
-        height: 28px;
-        padding: 0 8px 0 9px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 6px;
-        background: var(--dsw-alias-bg-layer-1);
-        color: var(--dsw-alias-label-primary);
+        height: 40px;
+        padding: 0 10px 0 12px;
+        border: 1px solid var(--dsrl-line-strong);
+        border-radius: var(--dsrl-radius-md);
+        background: var(--dsrl-surface);
+        color: var(--dsrl-text);
         font: inherit;
         text-align: left;
         cursor: pointer;
-        transition: border-color .12s ease, background-color .12s ease;
+        box-shadow: var(--dsrl-shadow-sm);
+        transition: border-color var(--dsrl-dur) var(--dsrl-ease), background-color var(--dsrl-dur) var(--dsrl-ease);
       }
-      .dsrl-picker-trigger:hover { border-color: var(--dsw-alias-border-l2); }
+      .dsrl-picker-trigger:hover { background: var(--dsrl-surface-2); }
       .dsrl-picker-trigger:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -1px;
-      }
-      .dsrl-picker-trigger[aria-expanded='true'] {
-        border-color: var(--dsw-alias-brand-primary);
+        outline: none;
+        border-color: var(--dsrl-primary);
+        box-shadow: var(--dsrl-ring);
       }
       .dsrl-picker-value {
         flex: none;
         max-width: 58%;
         overflow: hidden;
-        font-size: 12px;
+        font-size: var(--dsrl-fs-13);
         font-weight: 600;
+        line-height: 1.4;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -688,17 +747,18 @@ window.__ModuleLoader__.load({
         flex: 1;
         min-width: 0;
         overflow: hidden;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 11px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         font-variant-numeric: tabular-nums;
+        line-height: 1.4;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .dsrl-picker-chevron {
         flex: none;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsrl-muted);
         pointer-events: none;
-        transition: transform .12s ease;
+        transition: transform var(--dsrl-dur) var(--dsrl-ease);
       }
       .dsrl-picker-trigger[aria-expanded='true'] .dsrl-picker-chevron { transform: rotate(180deg); }
       .dsrl-picker-menu {
@@ -711,15 +771,15 @@ window.__ModuleLoader__.load({
         max-height: min(52vh, 360px);
         overflow-y: auto;
         padding: 4px;
-        border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 8px;
-        background: var(--dsw-alias-bg-overlay);
-        box-shadow: 0 12px 30px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
+        border: 1px solid var(--dsrl-line);
+        border-radius: var(--dsrl-radius-lg);
+        background: var(--dsrl-surface);
+        box-shadow: var(--dsrl-shadow-md);
       }
       .dsrl-picker-group + .dsrl-picker-group {
         margin-top: 4px;
         padding-top: 4px;
-        border-top: 1px solid var(--dsw-alias-border-l1);
+        border-top: 1px solid var(--dsrl-line);
       }
       .dsrl-picker-group-toggle {
         display: flex;
@@ -731,24 +791,24 @@ window.__ModuleLoader__.load({
         margin: 0;
         padding: 4px 7px;
         border: 0;
-        border-radius: 5px;
+        border-radius: var(--dsrl-radius-sm);
         background: transparent;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsrl-muted);
         font: inherit;
-        font-size: 10.5px;
-        font-weight: 650;
-        letter-spacing: .06em;
+        font-size: var(--dsrl-fs-12);
+        font-weight: 600;
+        letter-spacing: 0.04em;
         line-height: 1.4;
         text-align: left;
         cursor: pointer;
       }
       .dsrl-picker-group-toggle:hover {
-        background: var(--dsw-alias-interactive-bg-hover);
-        color: var(--dsw-alias-label-primary);
+        background: var(--dsrl-surface-2);
+        color: var(--dsrl-text);
       }
       .dsrl-picker-group-toggle:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -2px;
+        outline: none;
+        box-shadow: var(--dsrl-ring);
       }
       .dsrl-picker-group-label {
         min-width: 0;
@@ -759,16 +819,16 @@ window.__ModuleLoader__.load({
       .dsrl-picker-group-count {
         flex: none;
         margin-left: auto;
-        color: var(--dsw-alias-label-tertiary);
-        font-weight: 500;
+        color: var(--dsrl-muted);
+        font-weight: 400;
         letter-spacing: 0;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .dsrl-picker-group-chevron {
         flex: none;
-        color: var(--dsw-alias-label-tertiary);
-        transition: transform .12s ease;
+        color: var(--dsrl-muted);
+        transition: transform var(--dsrl-dur) var(--dsrl-ease);
       }
       .dsrl-picker-group-toggle[aria-expanded='false'] .dsrl-picker-group-chevron {
         transform: rotate(-90deg);
@@ -787,20 +847,21 @@ window.__ModuleLoader__.load({
         margin: 0;
         padding: 5px 7px;
         border: 0;
-        border-radius: 5px;
+        border-radius: var(--dsrl-radius-sm);
         background: transparent;
-        color: var(--dsw-alias-label-primary);
+        color: var(--dsrl-text);
         font: inherit;
+        font-size: var(--dsrl-fs-13);
         text-align: left;
         cursor: pointer;
       }
-      .dsrl-picker-option:hover { background: var(--dsw-alias-interactive-bg-hover); }
+      .dsrl-picker-option:hover { background: var(--dsrl-surface-2); }
       .dsrl-picker-option:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -2px;
+        outline: none;
+        box-shadow: var(--dsrl-ring);
       }
       .dsrl-picker-option[aria-current='true'] {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+        background: var(--dsrl-primary-soft);
       }
       .dsrl-picker-option-row {
         display: flex;
@@ -812,7 +873,7 @@ window.__ModuleLoader__.load({
       .dsrl-picker-option-title {
         min-width: 0;
         overflow: hidden;
-        font-size: 12px;
+        font-size: var(--dsrl-fs-13);
         font-weight: 600;
         line-height: 1.45;
         text-overflow: ellipsis;
@@ -820,31 +881,36 @@ window.__ModuleLoader__.load({
       }
       .dsrl-picker-option-count {
         flex: none;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .dsrl-picker-option-preview {
         display: block;
         overflow: hidden;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 11px;
-        line-height: 1.4;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
+        line-height: 1.45;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      .dsrl-count { font-variant-numeric: tabular-nums; }
+      .dsrl-count-cite { color: var(--dsrl-primary); }
+      .dsrl-count-edit { color: var(--dsrl-warning); }
+      .dsrl-count-command { color: var(--dsrl-success); }
+      .dsrl-count-sep { color: var(--dsrl-muted); }
 
-      /* Segmented control, one segment per kind present in this view. */
+      /* 分段筛选 */
       .dsrl-filters {
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: 1fr;
         gap: 2px;
-        padding: 2px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 7px;
-        background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
+        padding: 3px;
+        border: 1px solid var(--dsrl-line);
+        border-radius: var(--dsrl-radius-md);
+        background: var(--dsrl-surface-2);
       }
       .dsrl-filter {
         appearance: none;
@@ -854,121 +920,66 @@ window.__ModuleLoader__.load({
         justify-content: center;
         gap: 5px;
         min-width: 0;
-        height: 22px;
+        height: 28px;
         padding: 0 6px;
         border: 0;
-        border-radius: 5px;
+        border-radius: var(--dsrl-radius-sm);
         background: transparent;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsrl-muted);
         font: inherit;
-        font-size: 11.5px;
+        font-size: var(--dsrl-fs-12);
         line-height: 1;
         white-space: nowrap;
         cursor: pointer;
-        transition: background-color .12s ease, color .12s ease;
+        transition: background-color var(--dsrl-dur) var(--dsrl-ease), color var(--dsrl-dur) var(--dsrl-ease);
       }
-      .dsrl-filter:hover {
-        background: var(--dsw-alias-interactive-bg-hover);
-        color: var(--dsw-alias-label-primary);
-      }
+      .dsrl-filter:hover { color: var(--dsrl-text); }
       .dsrl-filter:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -2px;
+        outline: none;
+        box-shadow: var(--dsrl-ring);
       }
       .dsrl-filter[aria-pressed='true'] {
-        background: var(--dsw-alias-bg-layer-1);
-        color: var(--dsw-alias-label-primary);
+        background: var(--dsrl-surface);
+        color: var(--dsrl-text);
         font-weight: 600;
-        box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+        box-shadow: var(--dsrl-shadow-sm);
       }
+      .dsrl-filters .dsrl-cat-cite { --dsrl-cat: var(--dsrl-primary); }
+      .dsrl-filters .dsrl-cat-edit { --dsrl-cat: var(--dsrl-warning-fill); }
+      .dsrl-filters .dsrl-cat-command { --dsrl-cat: var(--dsrl-success); }
       .dsrl-filter-dot {
         flex: none;
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: var(--dsrl-cat-color, var(--dsw-alias-label-tertiary));
-        opacity: .75;
+        background: var(--dsrl-cat, var(--dsrl-muted));
       }
-      .dsrl-filter[aria-pressed='true'] .dsrl-filter-dot { opacity: 1; }
       .dsrl-filter-count {
         flex: none;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         font-variant-numeric: tabular-nums;
       }
-      .dsrl-filter[aria-pressed='true'] .dsrl-filter-count { color: var(--dsw-alias-label-secondary); }
+      .dsrl-filter[aria-pressed='true'] .dsrl-filter-count { color: var(--dsrl-muted); }
 
-      /* Inline kind counts inside the step selector and its options. */
-      .dsrl-count { font-variant-numeric: tabular-nums; }
-      .dsrl-count-cite { color: var(--dsw-alias-brand-primary); }
-      .dsrl-count-edit { color: var(--dsw-alias-state-warn-primary); }
-      .dsrl-count-command { color: var(--dsw-alias-state-success-primary); }
-      .dsrl-count-sep { color: var(--dsw-alias-label-tertiary); }
-
-      /* Kind tokens, shared by segments, group heads and rows. */
+      /* 类别色（引用 = 主色，编辑 = 警告，命令 = 成功） */
       .dsrl-cat-cite,
       .dsrl-card[data-category='citation'] {
-        --dsrl-cat-color: var(--dsw-alias-brand-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);
+        --dsrl-cat-color: var(--dsrl-primary);
+        --dsrl-cat-soft: var(--dsrl-primary-soft);
+        --dsrl-cat-line: color-mix(in oklab, var(--dsrl-primary) 34%, var(--dsrl-surface));
       }
       .dsrl-cat-edit,
       .dsrl-card[data-category='edit'] {
-        --dsrl-cat-color: var(--dsw-alias-state-warn-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 14%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, transparent);
+        --dsrl-cat-color: var(--dsrl-warning);
+        --dsrl-cat-soft: var(--dsrl-warning-soft);
+        --dsrl-cat-line: color-mix(in oklab, var(--dsrl-warning-fill) 45%, var(--dsrl-surface));
       }
       .dsrl-cat-command,
       .dsrl-card[data-category='command'] {
-        --dsrl-cat-color: var(--dsw-alias-state-success-primary);
-        --dsrl-cat-soft: color-mix(in srgb, var(--dsw-alias-state-success-primary) 14%, transparent);
-        --dsrl-cat-line: color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, transparent);
-      }
-
-      .dsrl-message { flex: 1; padding: 8px 0 14px; }
-      .dsrl-message-meta { display: none; }
-      .dsrl-message-preview {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        margin: 2px 12px 6px;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 11.5px;
-        line-height: 1.55;
-      }
-
-      /* Group headers read like tree section rows. */
-      .dsrl-more { margin-top: 4px; }
-      .dsrl-more-toggle {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        box-sizing: border-box;
-        width: 100%;
-        height: 24px;
-        margin: 0;
-        padding: 0 10px;
-        border: 0;
-        background: transparent;
-        color: var(--dsw-alias-label-secondary);
-        font: inherit;
-        font-size: 10.5px;
-        font-weight: 650;
-        letter-spacing: .06em;
-        line-height: 1;
-        text-align: left;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: background-color .12s ease, color .12s ease;
-      }
-      .dsrl-more-toggle:hover {
-        background: var(--dsw-alias-interactive-bg-hover);
-        color: var(--dsw-alias-label-primary);
-      }
-      .dsrl-more-toggle:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -2px;
+        --dsrl-cat-color: var(--dsrl-success);
+        --dsrl-cat-soft: var(--dsrl-success-soft);
+        --dsrl-cat-line: color-mix(in oklab, var(--dsrl-success) 34%, var(--dsrl-surface));
       }
       .dsrl-cat-chip {
         display: inline-flex;
@@ -977,77 +988,128 @@ window.__ModuleLoader__.load({
         flex: none;
         color: var(--dsrl-cat-color);
       }
-      .dsrl-more-label {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .dsrl-more-count {
-        margin-left: auto;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
-        font-weight: 500;
-        letter-spacing: 0;
-        font-variant-numeric: tabular-nums;
-        text-transform: none;
-      }
-      .dsrl-more-chevron {
-        flex: none;
-        color: var(--dsw-alias-label-tertiary);
-        transition: transform .12s ease;
-      }
-      .dsrl-more-toggle[aria-expanded='false'] .dsrl-more-chevron { transform: rotate(-90deg); }
-      .dsrl-list {
-        display: flex;
-        flex-direction: column;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
 
-      /* One file per row, the way a file tree reads. */
-      .dsrl-card { position: relative; }
-      .dsrl-ref {
+      /* ── 内容 ── */
+      .dsrl-message { flex: 1; padding: 4px 14px 18px; }
+      .dsrl-message-meta { display: none; }
+      .dsrl-message-preview {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin: 8px 2px 2px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
+        line-height: 1.6;
+      }
+      .dsrl-more { margin-top: 12px; }
+      .dsrl-more-toggle {
         display: flex;
         align-items: center;
         gap: 6px;
         box-sizing: border-box;
         width: 100%;
-        min-height: 27px;
+        height: 26px;
         margin: 0;
-        padding: 3px 10px 3px 6px;
+        padding: 0 2px;
         border: 0;
-        border-radius: 0;
+        background: transparent;
+        color: var(--dsrl-muted);
+        font: inherit;
+        font-size: var(--dsrl-fs-12);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 1;
+        text-align: left;
+        cursor: pointer;
+        transition: color var(--dsrl-dur) var(--dsrl-ease);
+      }
+      .dsrl-more-toggle:hover { color: var(--dsrl-text); }
+      .dsrl-more-toggle:focus-visible {
+        outline: none;
+        box-shadow: var(--dsrl-ring);
+        border-radius: var(--dsrl-radius-sm);
+      }
+      .dsrl-more-count {
+        color: var(--dsrl-muted);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      .dsrl-more-chevron {
+        flex: none;
+        margin-left: auto;
+        color: var(--dsrl-muted);
+        transition: transform var(--dsrl-dur) var(--dsrl-ease);
+      }
+      .dsrl-more-toggle[aria-expanded='false'] .dsrl-more-chevron { transform: rotate(-90deg); }
+      .dsrl-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      /* ── 卡片 ── */
+      .dsrl-card {
+        position: relative;
+        border: 1px solid var(--dsrl-line);
+        border-radius: var(--dsrl-radius-lg);
+        background: var(--dsrl-surface);
+        transition: border-color var(--dsrl-dur) var(--dsrl-ease), box-shadow var(--dsrl-dur) var(--dsrl-ease);
+      }
+      .dsrl-card:hover { border-color: var(--dsrl-line-strong); }
+      .dsrl-card[data-open='true'] {
+        border-color: var(--dsrl-line-strong);
+        box-shadow: var(--dsrl-shadow-md);
+      }
+      .dsrl-ref {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 11px 12px 0;
+        border: 0;
+        border-radius: var(--dsrl-radius-lg) var(--dsrl-radius-lg) 0 0;
         background: transparent;
         color: inherit;
         font: inherit;
         text-align: left;
         cursor: pointer;
-        transition: background-color .1s ease;
       }
-      .dsrl-ref:hover { background: var(--dsw-alias-interactive-bg-hover); }
       .dsrl-ref:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline: 2px solid var(--dsrl-primary);
         outline-offset: -2px;
-      }
-      .dsrl-card[data-open='true'] > .dsrl-ref {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent);
-        box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary);
       }
       .dsrl-chevron {
         flex: none;
-        color: var(--dsw-alias-label-tertiary);
+        color: var(--dsrl-muted);
         transform: rotate(-90deg);
-        transition: transform .12s ease;
+        transition: transform var(--dsrl-dur) var(--dsrl-ease);
       }
-      .dsrl-card[data-open='true'] > .dsrl-ref .dsrl-chevron { transform: rotate(0deg); }
-      .dsrl-icon {
+      .dsrl-card[data-open='true'] .dsrl-chevron { transform: rotate(0deg); }
+      .dsrl-filechip {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex: none;
-        color: var(--dsrl-cat-color, var(--dsw-alias-label-secondary));
+        width: 28px;
+        height: 28px;
+        border-radius: var(--dsrl-radius-md);
+        background: var(--dsrl-cat-soft, var(--dsrl-surface-2));
+        color: var(--dsrl-cat-color, var(--dsrl-muted));
+      }
+      .dsrl-name {
+        flex: none;
+        max-width: 56%;
+        overflow: hidden;
+        font-size: var(--dsrl-fs-14);
+        font-weight: 600;
+        line-height: 28px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .dsrl-tags {
         display: flex;
@@ -1056,232 +1118,211 @@ window.__ModuleLoader__.load({
         flex: none;
         margin-left: auto;
       }
-      .dsrl-name {
-        flex: none;
-        max-width: 60%;
-        overflow: hidden;
-        font-size: 12.5px;
-        font-weight: 500;
-        line-height: 1.45;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .dsrl-path {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        color: var(--dsw-alias-label-tertiary);
-        font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
-        font-size: 11px;
-        line-height: 1.45;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
       .dsrl-badge {
         flex: none;
-        height: 16px;
-        padding: 0 5px;
-        border-radius: 3px;
-        background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent);
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10px;
-        line-height: 16px;
-      }
-      .dsrl-badge.dsrl-cat-badge {
         display: inline-flex;
         align-items: center;
-        gap: 3px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: var(--dsrl-radius-sm);
+        background: var(--dsrl-surface-2);
+        color: var(--dsrl-text);
+        font-size: var(--dsrl-fs-12);
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .dsrl-badge.dsrl-cat-badge {
         background: var(--dsrl-cat-soft);
         color: var(--dsrl-cat-color);
-        font-weight: 600;
       }
-      .dsrl-cat-badge svg {
-        flex: none;
-        width: 10px;
-        height: 10px;
-      }
-      .dsrl-quote-wrap {
-        margin: 0 10px 8px 28px;
-        padding: 6px 9px;
-        border-left: 2px solid var(--dsrl-cat-line, var(--dsw-alias-border-l2));
-        border-radius: 0 5px 5px 0;
-        background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
-      }
-      .dsrl-quote-label {
-        display: block;
-        margin-bottom: 2px;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 10px;
-        font-weight: 650;
-        letter-spacing: .06em;
-        line-height: 1.4;
-        text-transform: uppercase;
+      .dsrl-badge.dsrl-cat-badge svg { display: none; }
+      .dsrl-path {
+        margin: 5px 12px 0 58px;
+        overflow: hidden;
+        color: var(--dsrl-muted);
+        font-family: var(--dsrl-mono);
+        font-size: var(--dsrl-fs-12);
+        line-height: 1.5;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .dsrl-quote {
-        margin: 0;
-        color: var(--dsw-alias-label-primary);
-        font-size: 12px;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
+        margin: 9px 12px 0 58px;
+        padding-left: 10px;
+        border-left: 2px solid var(--dsrl-cat-line, var(--dsrl-line));
+        color: var(--dsrl-text);
+        font-size: var(--dsrl-fs-13);
+        line-height: 1.65;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
-      .dsrl-tool-origin { border-left-color: var(--dsw-alias-border-l1); }
-      .dsrl-origin {
+      .dsrl-card[data-open='true'] .dsrl-quote {
         display: block;
-        margin-top: 2px;
-        color: var(--dsw-alias-label-tertiary);
-        font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
-        font-size: 10.5px;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+      }
+      .dsrl-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        margin: 9px 12px 12px 58px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         line-height: 1.5;
       }
+      .dsrl-meta-mono {
+        color: var(--dsrl-muted);
+        font-family: var(--dsrl-mono);
+      }
+      .dsrl-card[data-open='true'] .dsrl-meta { margin-bottom: 10px; }
 
-      /* The excerpt is an embedded editor: path bar, gutter, marked lines. */
+      /* ── 展开的原文 ── */
       .dsrl-source {
-        margin: 0 10px 10px 28px;
+        margin: 0 10px 10px;
         overflow: hidden;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 6px;
-        background: var(--dsw-alias-bg-layer-1);
+        border-radius: var(--dsrl-radius-md);
+        background: var(--dsrl-surface-2);
       }
       .dsrl-source-bar {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 6px 4px 9px;
-        border-bottom: 1px solid var(--dsw-alias-border-l1);
-        background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+        padding: 6px 8px 6px 12px;
+        border-bottom: 1px solid var(--dsrl-line);
       }
       .dsrl-source-heading {
         display: flex;
         align-items: center;
-        gap: 7px;
-        flex: 1;
+        gap: 6px;
         min-width: 0;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         line-height: 1.5;
       }
-      .dsrl-source-label {
+      .dsrl-source-title {
         min-width: 0;
         overflow: hidden;
-        color: var(--dsw-alias-label-secondary);
-        font-family: var(--dsh-font-family-code, 'Cascadia Code', Consolas, monospace);
+        color: var(--dsrl-muted);
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .dsrl-source-meta {
-        flex: none;
-        color: var(--dsw-alias-label-tertiary);
-        font-variant-numeric: tabular-nums;
+      .dsrl-source-title em {
+        margin-left: 6px;
+        color: var(--dsrl-muted);
+        font-style: normal;
       }
-      .dsrl-source-dot {
-        flex: none;
-        width: 3px;
-        height: 3px;
-        border-radius: 50%;
-        background: var(--dsw-alias-label-tertiary);
-        opacity: .6;
-      }
+      .dsrl-source-dot { display: none; }
+      .dsrl-source-meta { color: var(--dsrl-muted); font-variant-numeric: tabular-nums; }
+      .dsrl-source-label { display: none; }
       .dsrl-source-actions {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 2px;
         flex: none;
+        margin-left: auto;
       }
       .dsrl-copy {
         display: inline-flex;
         align-items: center;
         gap: 4px;
         flex: none;
-        height: 20px;
-        padding: 0 6px;
+        height: 24px;
+        padding: 0 8px;
         border: 1px solid transparent;
-        border-radius: 4px;
+        border-radius: var(--dsrl-radius-sm);
         background: transparent;
-        color: var(--dsw-alias-label-secondary);
+        color: var(--dsrl-muted);
         font: inherit;
-        font-size: 10.5px;
+        font-size: var(--dsrl-fs-12);
         line-height: 1;
         white-space: nowrap;
         cursor: pointer;
-        transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+        transition: background-color var(--dsrl-dur) var(--dsrl-ease), color var(--dsrl-dur) var(--dsrl-ease);
       }
       .dsrl-copy:hover {
-        border-color: var(--dsw-alias-border-l1);
-        background: var(--dsw-alias-interactive-bg-hover);
-        color: var(--dsw-alias-label-primary);
+        background: var(--dsrl-primary-soft);
+        color: var(--dsrl-primary);
       }
       .dsrl-copy:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -1px;
+        outline: none;
+        box-shadow: var(--dsrl-ring);
       }
       .dsrl-code {
-        max-height: min(50vh, 480px);
-        overflow: auto;
         margin: 0;
-        padding: 4px 0;
-        font-family: var(--dsh-font-family-code, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace);
-        font-size: 11.5px;
-        line-height: 1.6;
+        padding: 6px 0;
+        overflow: visible;
+        font-family: var(--dsrl-mono);
+        font-size: var(--dsrl-fs-12);
+        line-height: 1.7;
+        color: var(--dsrl-text);
+        white-space: pre;
         tab-size: 2;
       }
       .dsrl-line {
         display: grid;
-        grid-template-columns: 46px minmax(0, 1fr);
+        grid-template-columns: 44px minmax(0, 1fr);
         align-items: start;
-        padding: 0 10px 0 0;
+        padding-right: 10px;
       }
       .dsrl-line[data-cited='true'] {
-        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);
-        box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary);
+        background: color-mix(in oklab, var(--dsrl-primary) 10%, transparent);
+        box-shadow: inset 2px 0 0 var(--dsrl-primary);
       }
       .dsrl-lineno {
-        padding-right: 10px;
-        color: var(--dsw-alias-label-tertiary);
+        padding-right: 11px;
+        color: var(--dsrl-muted);
         text-align: right;
         user-select: none;
         font-variant-numeric: tabular-nums;
       }
       .dsrl-line[data-cited='true'] .dsrl-lineno {
-        color: var(--dsw-alias-brand-primary);
+        color: var(--dsrl-primary);
         font-weight: 600;
       }
       .dsrl-linetext {
         min-width: 0;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
-        color: var(--dsw-alias-label-primary);
+        color: var(--dsrl-text);
       }
-      .dsrl-line[data-heading='true'] .dsrl-linetext { font-weight: 650; }
+      .dsrl-line[data-heading='true'] .dsrl-linetext { font-weight: 600; }
       .dsrl-note {
         margin: 0;
-        padding: 5px 9px 6px;
-        border-top: 1px solid var(--dsw-alias-border-l1);
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
+        padding: 6px 12px 7px;
+        border-top: 1px solid var(--dsrl-line);
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         line-height: 1.5;
       }
       .dsrl-note-edit { border-top: 0; padding-top: 0; }
+
+      /* ── 状态与空态 ── */
       .dsrl-state {
         display: flex;
         align-items: flex-start;
         flex-wrap: wrap;
         gap: 5px 8px;
         padding: 12px 10px;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 11.5px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         line-height: 1.55;
       }
       .dsrl-state-title {
         flex-basis: 100%;
-        color: var(--dsw-alias-label-primary);
+        color: var(--dsrl-text);
+        font-size: var(--dsrl-fs-13);
         font-weight: 600;
       }
-      .dsrl-state-detail { flex-basis: 100%; color: var(--dsw-alias-label-secondary); }
+      .dsrl-state-detail { flex-basis: 100%; color: var(--dsrl-muted); }
       .dsrl-error-code {
         flex-basis: 100%;
-        color: var(--dsw-alias-label-tertiary);
-        font-family: var(--dsh-font-family-code, Consolas, monospace);
-        font-size: 10px;
+        color: var(--dsrl-muted);
+        font-family: var(--dsrl-mono);
+        font-size: var(--dsrl-fs-12);
       }
       .dsrl-spinner {
         flex: none;
@@ -1289,33 +1330,27 @@ window.__ModuleLoader__.load({
         width: 12px;
         height: 12px;
         margin-top: 2px;
-        border: 2px solid var(--dsw-alias-border-l2);
-        border-top-color: var(--dsw-alias-brand-primary);
+        border: 2px solid var(--dsrl-line);
+        border-top-color: var(--dsrl-primary);
         border-radius: 50%;
-        animation: dsrl-spin .85s linear infinite;
+        animation: dsrl-spin 0.85s linear infinite;
       }
       @keyframes dsrl-spin { to { transform: rotate(360deg); } }
       .dsrl-retry {
         margin: 2px 0 0;
-        height: 22px;
-        padding: 0 8px;
-        border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 5px;
-        background: transparent;
-        color: var(--dsw-alias-label-secondary);
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--dsrl-line-strong);
+        border-radius: var(--dsrl-radius-md);
+        background: var(--dsrl-surface);
+        color: var(--dsrl-text);
         font: inherit;
-        font-size: 11px;
+        font-size: var(--dsrl-fs-13);
         cursor: pointer;
-        transition: color .12s ease, background-color .12s ease;
+        transition: background-color var(--dsrl-dur) var(--dsrl-ease);
       }
-      .dsrl-retry:hover {
-        color: var(--dsw-alias-label-primary);
-        background: var(--dsw-alias-interactive-bg-hover);
-      }
-      .dsrl-retry:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -1px;
-      }
+      .dsrl-retry:hover { background: var(--dsrl-surface-2); }
+      .dsrl-retry:focus-visible { outline: none; box-shadow: var(--dsrl-ring); }
       .dsrl-dir-list {
         display: flex;
         flex-direction: column;
@@ -1331,19 +1366,19 @@ window.__ModuleLoader__.load({
         gap: 7px;
         min-width: 0;
         padding: 2px 0;
-        color: var(--dsw-alias-label-primary);
-        font-family: var(--dsh-font-family-code, Consolas, monospace);
-        font-size: 11.5px;
-        line-height: 1.55;
+        color: var(--dsrl-text);
+        font-family: var(--dsrl-mono);
+        font-size: var(--dsrl-fs-12);
+        line-height: 1.6;
       }
-      .dsrl-dir-row svg { flex: none; color: var(--dsw-alias-label-secondary); }
+      .dsrl-dir-row svg { flex: none; color: var(--dsrl-muted); }
       .dsrl-dir-name { overflow-wrap: anywhere; }
       .dsrl-dir-type {
         margin-left: auto;
         flex: none;
-        color: var(--dsw-alias-label-tertiary);
+        color: var(--dsrl-muted);
         font-family: inherit;
-        font-size: 10px;
+        font-size: var(--dsrl-fs-12);
       }
       .dsrl-empty {
         display: flex;
@@ -1352,68 +1387,64 @@ window.__ModuleLoader__.load({
         padding: 26px 14px 18px;
       }
       .dsrl-empty-art {
-        width: 92px;
-        height: 66px;
-        margin-bottom: 10px;
-        color: var(--dsw-alias-label-tertiary);
+        width: 48px;
+        height: 48px;
+        margin-bottom: 8px;
+        color: var(--dsrl-muted);
       }
       .dsrl-empty-title {
         margin: 0 0 4px;
-        color: var(--dsw-alias-label-primary);
-        font-size: 12.5px;
+        color: var(--dsrl-text);
+        font-size: var(--dsrl-fs-16);
         font-weight: 600;
         line-height: 1.4;
       }
       .dsrl-empty-hint {
         max-width: 46ch;
         margin: 0;
-        color: var(--dsw-alias-label-secondary);
-        font-size: 11.5px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-13);
         line-height: 1.6;
       }
       .dsrl-empty-extra {
         margin-top: 8px;
-        color: var(--dsw-alias-label-tertiary);
-        font-size: 11px;
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         line-height: 1.55;
       }
       .dsrl-linkbtn {
         margin-top: 10px;
-        height: 24px;
-        padding: 0 10px;
-        border: 1px solid var(--dsw-alias-border-l2);
-        border-radius: 5px;
-        background: transparent;
-        color: var(--dsw-alias-label-secondary);
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--dsrl-line-strong);
+        border-radius: var(--dsrl-radius-md);
+        background: var(--dsrl-surface);
+        color: var(--dsrl-text);
         font: inherit;
-        font-size: 11.5px;
+        font-size: var(--dsrl-fs-13);
+        font-weight: 500;
         cursor: pointer;
-        transition: color .12s ease, background-color .12s ease;
+        box-shadow: var(--dsrl-shadow-sm);
+        transition: background-color var(--dsrl-dur) var(--dsrl-ease);
       }
-      .dsrl-linkbtn:hover {
-        color: var(--dsw-alias-label-primary);
-        background: var(--dsw-alias-interactive-bg-hover);
-      }
-      .dsrl-linkbtn:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -1px;
-      }
+      .dsrl-linkbtn:hover { background: var(--dsrl-surface-2); }
+      .dsrl-linkbtn:focus-visible { outline: none; box-shadow: var(--dsrl-ring); }
 
-      /* Status bar: the view's totals at a glance. */
+      /* ── 底部状态栏 ── */
       .dsrl-statusbar {
         position: sticky;
         bottom: 0;
         z-index: 12;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         box-sizing: border-box;
-        height: 24px;
-        padding: 0 10px;
-        border-top: 1px solid var(--dsw-alias-border-l1);
-        background: var(--dsw-alias-bg-base);
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
+        height: 32px;
+        padding: 0 14px;
+        border-top: 1px solid var(--dsrl-line);
+        background: var(--dsrl-surface);
+        color: var(--dsrl-muted);
+        font-size: var(--dsrl-fs-12);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
@@ -1427,24 +1458,24 @@ window.__ModuleLoader__.load({
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: var(--dsrl-cat-color, var(--dsw-alias-label-tertiary));
+        background: var(--dsrl-cat-color, var(--dsrl-muted));
       }
       .dsrl-status-steps {
         margin-left: auto;
         overflow: hidden;
-        color: var(--dsw-alias-label-tertiary);
+        color: var(--dsrl-muted);
         text-overflow: ellipsis;
       }
 
       @media (max-width: 420px) {
-        .dsrl-name { max-width: 54%; }
-        .dsrl-source { margin-left: 14px; }
-        .dsrl-quote-wrap { margin-left: 14px; }
+        .dsrl-name { max-width: 48%; }
+        .dsrl-path, .dsrl-quote, .dsrl-meta { margin-left: 12px; }
       }
       @media (prefers-reduced-motion: reduce) {
         .dsrl-ref, .dsrl-chevron, .dsrl-more-chevron, .dsrl-iconbtn,
         .dsrl-filter, .dsrl-copy, .dsrl-retry, .dsrl-linkbtn,
-        .dsrl-picker-chevron, .dsrl-picker-group-chevron {
+        .dsrl-picker-chevron, .dsrl-picker-group-chevron,
+        .dsrl-picker-trigger, .dsrl-card {
           transition: none;
         }
       }
@@ -2411,16 +2442,15 @@ window.__ModuleLoader__.load({
         : ['markdown', 'word', 'text', 'spreadsheet', 'slides', 'pdf'].includes(format)
           ? h(DocIcon, { size: 16 })
           : h(FileIcon, { size: 16 })
-      const categoryIcon = category === 'edit'
-        ? h(EditIcon, { size: 10 })
-        : category === 'command'
-          ? h(CommandIcon, { size: 10 })
-          : h(PaperQuoteIcon, { size: 10 })
       const categoryLabel = category === 'edit'
         ? t('editLabel')
         : category === 'command'
           ? t('otherLabel')
           : t('openLabel')
+      const toolText = ref.tools.length > 0 ? t('readWith', { tools: ref.tools.join(' · ') }) : null
+      const stepsText = Array.isArray(steps) && steps.length > 0
+        ? t('appearedInSteps', { steps: steps.join(', ') })
+        : null
       return h('li', {
         className: 'dsrl-card',
         'data-open': expanded ? 'true' : 'false',
@@ -2434,48 +2464,33 @@ window.__ModuleLoader__.load({
           'aria-controls': sourceId,
           onClick: onToggle,
         },
-          h(ChevronDownIcon, { className: 'dsrl-chevron', size: 12 }),
-          h('span', { className: 'dsrl-icon', 'aria-hidden': true }, icon),
+          h(ChevronDownIcon, { className: 'dsrl-chevron', size: 14 }),
+          h('span', { className: 'dsrl-filechip', 'aria-hidden': true }, icon),
           h('span', { className: 'dsrl-name', title: ref.label || ref.name }, ref.name),
-          ref.displayPath !== ref.name
-            ? h('span', { className: 'dsrl-path', title: ref.displayPath }, ref.displayPath)
-            : null,
           h('span', { className: 'dsrl-tags' },
-            Array.isArray(steps) && steps.length > 0
-              ? h('span', {
-                  className: 'dsrl-badge',
-                  title: t('appearedInSteps', { steps: steps.join(', ') }),
-                }, t('stepsCountTag', { n: steps.length }))
-              : null,
-            h('span', { className: 'dsrl-badge dsrl-cat-badge' }, categoryIcon, categoryLabel),
+            h('span', { className: 'dsrl-badge dsrl-cat-badge' }, categoryLabel),
             h('span', { className: 'dsrl-badge', 'data-format': format }, formatLabel(t, format))
           )
         ),
-        expanded
-          ? (ref.replyQuote !== null
-              ? h('div', { className: 'dsrl-quote-wrap' },
-                  h('span', { className: 'dsrl-quote-label' }, t('replyContext')),
-                  h('blockquote', { className: 'dsrl-quote' }, ref.replyQuote),
-                  ref.tools.length > 0
-                    ? h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
-                    : null
-                )
-              : h('div', { className: 'dsrl-quote-wrap dsrl-tool-origin' },
-                  h('span', { className: 'dsrl-origin' }, t('readWith', { tools: ref.tools.join(' · ') }))
-                ))
+        ref.displayPath !== ref.name
+          ? h('div', { className: 'dsrl-path', title: ref.displayPath }, ref.displayPath)
+          : null,
+        ref.replyQuote !== null
+          ? h('blockquote', { className: 'dsrl-quote' }, ref.replyQuote)
+          : null,
+        toolText !== null || stepsText !== null
+          ? h('div', { className: 'dsrl-meta' },
+              toolText !== null ? h('span', { className: 'dsrl-meta-tools' }, toolText) : null,
+              stepsText !== null ? h('span', { className: 'dsrl-meta-steps' }, stepsText) : null
+            )
           : null,
         expanded ? h('div', { className: 'dsrl-source', id: sourceId, role: 'region', 'aria-label': t('source'), ref: sourceWrapRef },
           h('div', { className: 'dsrl-source-bar' },
             h('div', { className: 'dsrl-source-heading' },
-              h('span', { className: 'dsrl-source-label', title: ref.displayPath }, ref.displayPath),
-              meta ? h('span', { className: 'dsrl-source-dot', 'aria-hidden': true }) : null,
-              meta ? h('span', { className: 'dsrl-source-meta' }, meta) : null,
-              source.status === 'ok' && !source.page.eof
-                ? h(React.Fragment, null,
-                    h('span', { className: 'dsrl-source-dot', 'aria-hidden': true }),
-                    h('span', { className: 'dsrl-source-meta' }, t('excerpt'))
-                  )
-                : null
+              h('span', { className: 'dsrl-source-title', title: ref.displayPath },
+                meta || t('source'),
+                source.status === 'ok' && !source.page.eof ? h('em', null, t('excerpt')) : null
+              )
             ),
             h('div', { className: 'dsrl-source-actions' },
               source.status === 'ok' && ref.line !== null
